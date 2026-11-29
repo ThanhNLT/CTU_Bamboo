@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 0.5.2
+  @version 1.0.0
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -111,6 +111,7 @@ phát hành chính thức là `.tar.gz` (tệp zip do GitHub tự sinh kèm mỗ
 
 | Phiên bản | Ngày | Nội dung chính |
 |---|---|---|
+| [1.0.0](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v1.0.0) | 29/11/2026 | Bản ổn định đầu tiên: cài đặt bằng một lệnh từ image dựng sẵn (Linux, macOS, Windows); nhận hàng, hóa đơn, thanh toán và đối trừ công nợ nội bộ; sửa hạn mức duyệt trên giao diện; ký số theo pháp nhân; ứng dụng ngành mẫu ở Tầng 3; vòng đời dữ liệu Lakehouse (thời hạn lưu, xóa theo bản ghi); Kubernetes lấy cài đặt từ OpenBao qua External Secrets; vá lỗ hổng thư viện |
 | [0.5.2](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v0.5.2) | 24/11/2026 | Hạn mức dung lượng 5 GB mỗi tài khoản, AI tự tắt kèm lý do khi máy thiếu RAM, Mac Apple Silicon chạy CSDL và ClamAV bản arm64 và AI trên GPU Metal, trợ lý AI trả lời theo ngôn ngữ câu hỏi; NOTICE liệt kê đủ thư viện và giấy phép, tệp `.license` cho tệp không ghi được header; sửa `make up` trên Mac và câu trả lời của trợ lý lẫn phần lập luận của mô hình |
 | [0.5.1](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v0.5.1) | 14/11/2026 | Dịch và cài đặt từ mã nguồn bằng `make`, GitOps tự chạy theo chu kỳ, tắt giao diện web của OpenBao và Hasura Console, tài liệu cho người đóng góp; sửa cổng API trả 404 và dịch vụ tự tắt khi `docker compose up`; sửa không tạo được công ty khi đăng ký (lỗi 500, tài khoản mới báo "chưa thuộc tenant nào"), công ty mới dùng được ngay mọi công cụ đã chọn, doanh nghiệp vừa và nhỏ khai mã số thuế sau, tên hệ thống hiển thị "Bamboo", đồng bộ ngôn ngữ và khoảng cách giao diện |
 | [0.5.0](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v0.5.0) | 13/11/2026 | Thông báo giấy phép Apache-2.0 trong từng tệp, bỏ thành phần chưa được OSI phê duyệt (bpmn-js, CUDA trong image OCR), hoàn thiện Tầng 1 (CDR, MQTT/NGSI-LD, giám sát, mTLS nội bộ, kịch bản tự viết, tác tử AI tự hành động), AI tự nhận GPU, thông báo theo ngôn ngữ đang chọn, ngày và số theo định dạng quốc tế |
@@ -355,7 +356,7 @@ có cho bản 0.1.0–0.3.0 và từ 0.5.2 (amd64 và arm64, Mac Apple Silicon c
 ở trên.
 
 ```bash
-docker compose -f oci://ghcr.io/thanhnlt/bamboo:0.5.2 up -d -y
+docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y
 ```
 
 Hoặc tải `compose.release.yml` ở trang phát hành rồi `docker compose -f compose.release.yml up -d`.
