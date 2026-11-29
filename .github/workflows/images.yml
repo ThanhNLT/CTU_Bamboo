@@ -42,6 +42,7 @@ on:
       - pnpm-lock.yaml
       - apps/web/package.json
       - tools/release/**
+      - install.sh
   workflow_dispatch:
     inputs:
       ref:
@@ -205,7 +206,7 @@ jobs:
         run: |
           tag="v${VERSION}"
           if gh release view "$tag" > /dev/null 2>&1; then
-            gh release upload "$tag" compose.release.yml --clobber
+            gh release upload "$tag" compose.release.yml install.sh install.ps1 --clobber
           else
             echo "Chưa có GitHub Release $tag: bỏ qua gắn tệp" >> "$GITHUB_STEP_SUMMARY"
           fi
@@ -224,9 +225,16 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Một lệnh, không cần mã nguồn
+      - uses: actions/download-artifact@v7
+        with:
+          name: compose.release.yml
+          path: ${{ runner.temp }}/release
+      - name: Compose OCI đọc được
         working-directory: ${{ runner.temp }}
-        run: time docker compose -f "oci://${PREFIX}:${VERSION}" up -d -y
+        run: docker compose -f "oci://${PREFIX}:${VERSION}" config -q
+      # Đường người dùng đi: install.sh với đúng compose.release.yml của bản này (tải image, chạy, chờ sẵn sàng).
+      - name: Một lệnh, không cần mã nguồn (install.sh)
+        run: time sh install.sh --compose "$RUNNER_TEMP/release/compose.release.yml" --dir "$RUNNER_TEMP/bamboo" --no-browser
       - name: Chờ sẵn sàng
         run: tools/ci/wait-ready.sh 1200
       # Kiểm thử giao diện (Playwright) chạy ở workflow CI trên mã nguồn; ở đây chỉ kiểm image chạy được qua cổng API.

@@ -32,6 +32,8 @@ on:
       - compose.yaml
       - infra/compose/**
       - "tools/**.sh"
+      - install.sh
+      - install.ps1
       - .github/workflows/portability.yml
   push:
     branches: [main]
@@ -41,6 +43,8 @@ on:
       - compose.yaml
       - infra/compose/**
       - "tools/**.sh"
+      - install.sh
+      - install.ps1
   workflow_dispatch:
 
 concurrency:
@@ -82,6 +86,19 @@ jobs:
         working-directory: repo
         run: |
           for f in $(git ls-files 'tools/*.sh' 'tools/**/*.sh'); do bash -n "$f" || exit 1; done
+      - name: Trình cài một lệnh (install.ps1) chạy trên Windows PowerShell 5.1
+        working-directory: repo
+        shell: powershell
+        run: |
+          # Đến hết bước sinh cấu hình (BAMBOO_NO_START): image dựng sẵn là Linux, Docker của máy chạy CI là Windows.
+          Set-Content -Path "$env:RUNNER_TEMP\compose.release.yml" -Value "# @version 0.0.0`nservices:`n  probe:`n    image: busybox"
+          $env:BAMBOO_COMPOSE = "$env:RUNNER_TEMP\compose.release.yml"
+          $env:BAMBOO_HOME = "$env:RUNNER_TEMP\bamboo"
+          $env:BAMBOO_NO_START = "1"
+          Get-Content -Raw install.ps1 | Invoke-Expression
+          Get-Content "$env:BAMBOO_HOME\.env"
+          if (-not (Select-String -Path "$env:BAMBOO_HOME\.env" -Pattern '^COMPOSE_FILE=compose.release.yml$' -Quiet)) { exit 1 }
+          if (-not (Test-Path "$env:BAMBOO_HOME\bamboo.cmd")) { exit 1 }
 
   macos:
     runs-on: macos-latest
@@ -108,3 +125,11 @@ jobs:
         run: |
           tools/mac/ai.sh compose-file || true
           BAMBOO_RAM=8 tools/ram_profile.sh
+      - name: Trình cài một lệnh (install.sh) đúng cú pháp sh, bash 3.2
+        run: |
+          sh -n install.sh
+          /bin/bash -n install.sh
+          sh install.sh --help
+          # Chưa có Docker thì báo cách cài, không treo.
+          if PATH=/usr/bin:/bin sh install.sh --no-start 2> err.txt; then exit 1; fi
+          grep -q "Docker" err.txt

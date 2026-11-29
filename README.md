@@ -29,7 +29,7 @@ Bài thi OLP Phần mềm nguồn mở 2026, chủ đề *Xây dựng Hệ đi�
 
 **Mục lục:** [Giấy phép](#giấy-phép) · [Giới thiệu](#giới-thiệu-về-bamboo) · [Thông tin phần mềm](#thông-tin-về-phần-mềm) ·
 [Kiến trúc](#kiến-trúc-hệ-thống) · [Luồng dữ liệu](#các-luồng-dữ-liệu-chính) · [Chức năng](#chức-năng-có-sẵn-có-giao-diện) ·
-[Cấu hình máy](#yêu-cầu-cấu-hình-máy-tính) · [Chạy bằng Docker](#chạy-bằng-một-lệnh-với-docker) ·
+[Cấu hình máy](#yêu-cầu-cấu-hình-máy-tính) · [Cài bằng một lệnh](#cài-đặt-bằng-một-lệnh) · [Chạy từ mã nguồn](#chạy-từ-mã-nguồn-với-docker) ·
 [Chạy native](#chạy-native-không-dùng-docker) · [Dữ liệu demo](#cơ-sở-dữ-liệu-demo)
 
 ## Giấy phép
@@ -301,7 +301,31 @@ Trên Windows, đặt mã nguồn trong hệ thống tệp của WSL2 ([ADR #12]
 chỉ cấp một nửa RAM máy: máy 16 GB muốn chạy đầy đủ thì đặt `memory=12GB` trong `%UserProfile%\.wslconfig` rồi `wsl --shutdown`.
 Lần đầu cần Internet để tải image và mô hình; sau đó chạy được không cần Internet.
 
-## Chạy bằng một lệnh với Docker
+## Cài đặt bằng một lệnh
+
+Chỉ cần Docker (Docker Desktop trên Windows, macOS; Docker Engine trên Linux). Trình cài tải image dựng sẵn từ GHCR (không dịch
+mã nguồn, không cần Git, `make`), tự chọn cấu hình theo RAM, số lõi và kiến trúc (amd64, arm64) của máy, khởi động toàn bộ hệ
+thống rồi chờ đến khi đăng nhập được:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.sh | sh
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
+```
+
+- Cài vào `~/.bamboo` (Windows: `%LOCALAPPDATA%\Bamboo`); sau đó điều khiển bằng `bamboo start | stop | status | logs | update | uninstall`.
+- Chọn bản: `curl -fsSL …/install.sh | sh -s -- --version 1.0.0` (PowerShell: `$env:BAMBOO_VERSION = "1.0.0"` trước lệnh).
+- Chạy lại lệnh cài (hoặc `bamboo update`) để nâng cấp; dữ liệu giữ nguyên, migration CSDL tự chạy. Tải bị ngắt thì chạy lại,
+  phần image đã tải được giữ.
+- Trình cài kiểm phiên bản Docker, Compose, RAM và ổ đĩa trước khi tải; Docker Desktop chưa mở thì tự mở. Cấu hình máy ghi ở
+  `.env` trong thư mục cài, thêm dòng ngoài khối tự sinh để đổi.
+- Mac Apple Silicon chạy AI trong Docker bằng CPU; muốn AI chạy GPU Metal thì dùng `make up` từ mã nguồn (bên dưới).
+
+## Chạy từ mã nguồn với Docker
 
 ```bash
 git clone https://github.com/ThanhNLT/CTU_Bamboo.git
