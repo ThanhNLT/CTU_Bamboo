@@ -187,7 +187,7 @@ export const SearchPage = () => {
                   setText(ex);
                   setUrl({ q: ex });
                 }}
-                className="h-8 rounded-full bg-black/[0.045] px-3.5 text-[12.5px] font-medium text-ink hover:bg-bamboo-50"
+                className="h-8 rounded-full bg-black/[0.045] px-3.5 text-[12.5px] font-medium text-ink hover:bg-bamboo-200/60"
               >
                 {ex}
               </button>

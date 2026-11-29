@@ -64,16 +64,31 @@ const MODE_TOKENS = {
   },
 };
 
+/** Hover tint for menu/list options: the default ~4% grey (and the old pale green) disappears on the glass surfaces. */
+const HOVER = { light: "#dcefe0", dark: "#2a4a35" };
+
 const MODE_COMPONENTS = {
   light: {
     Segmented: { trackBg: "#eef1ee", itemSelectedBg: "#ffffff", itemColor: "#6b7670" },
-    Menu: { itemSelectedBg: "#2f7a3e", itemSelectedColor: "#ffffff", itemHoverBg: "#e8f3e8" },
+    Menu: { itemSelectedBg: "#2f7a3e", itemSelectedColor: "#ffffff", itemHoverBg: HOVER.light },
     Tag: { defaultBg: "#f1f8f2" },
+    Select: { optionActiveBg: HOVER.light },
+    Cascader: { optionSelectedBg: "#c3e2c9" },
+    Dropdown: { controlItemBgHover: HOVER.light },
+    Tree: { nodeHoverBg: HOVER.light, nodeSelectedBg: "#c3e2c9" },
+    TreeSelect: { nodeHoverBg: HOVER.light, nodeSelectedBg: "#c3e2c9" },
+    Table: { rowSelectedBg: HOVER.light, rowSelectedHoverBg: "#c3e2c9" },
   },
   dark: {
     Segmented: { trackBg: "#0f1511", itemSelectedBg: "#34413a", itemColor: "#c3cdc6", itemSelectedColor: "#ffffff" },
-    Menu: { itemSelectedBg: "#2f7a3e", itemSelectedColor: "#ffffff", itemHoverBg: "#1a2e21" },
+    Menu: { itemSelectedBg: "#2f7a3e", itemSelectedColor: "#ffffff", itemHoverBg: HOVER.dark },
     Tag: { defaultBg: "#15241a" },
+    Select: { optionActiveBg: HOVER.dark },
+    Cascader: { optionSelectedBg: "#2f5a3c" },
+    Dropdown: { controlItemBgHover: HOVER.dark },
+    Tree: { nodeHoverBg: HOVER.dark, nodeSelectedBg: "#2f5a3c" },
+    TreeSelect: { nodeHoverBg: HOVER.dark, nodeSelectedBg: "#2f5a3c" },
+    Table: { rowSelectedBg: HOVER.dark, rowSelectedHoverBg: "#2f5a3c" },
     Pagination: { itemActiveBg: "#2f7a3e", itemActiveColor: "#ffffff", itemActiveColorHover: "#ffffff" },
   },
 };
@@ -85,6 +100,8 @@ const SHARED_COMPONENTS = {
   Alert: { borderRadiusLG: 14 },
   Modal: { borderRadiusLG: 22 },
   Tag: { borderRadiusSM: 999 },
+  // Chosen option reads like the sidebar's active item instead of a faint tint.
+  Select: { optionSelectedBg: "#2f7a3e", optionSelectedColor: "#ffffff", optionSelectedFontWeight: 600 },
 };
 
 const mergeComponents = (byMode: Record<string, object>) => {

@@ -118,7 +118,7 @@ export const ResultItem = ({
             <button
               type="button"
               onClick={() => result.attachmentId && onDownload(result.attachmentId)}
-              className="inline-flex h-6 items-center gap-1 rounded-full border border-line bg-surface px-2.5 font-medium text-ink hover:bg-canvas"
+              className="inline-flex h-6 items-center gap-1 rounded-full border border-line bg-surface px-2.5 font-medium text-ink hover:bg-black/[0.06]"
             >
               <Download className="h-3 w-3" aria-hidden />
               {tr("Tải tệp")}

@@ -151,14 +151,14 @@ export const UnitModal = ({
               <Input placeholder={tr("Bắc Ninh")} />
             </Form.Item>
             <Form.Item name="lat" label={tr("Vĩ độ")}>
-              <InputNumber min={-90} max={90} step={0.0001} className="w-full" placeholder="21.1861" />
+              <InputNumber min={-90} max={90} step={0.0001} style={{ width: "100%" }} placeholder="21.1861" />
             </Form.Item>
             <Form.Item
               name="lng"
               label={tr("Kinh độ")}
               extra={tr("Có tọa độ thì đơn vị hiện trên bản đồ Trung tâm điều hành.")}
             >
-              <InputNumber min={-180} max={180} step={0.0001} className="w-full" placeholder="106.0763" />
+              <InputNumber min={-180} max={180} step={0.0001} style={{ width: "100%" }} placeholder="106.0763" />
             </Form.Item>
           </div>
         </>

@@ -51,7 +51,9 @@ export const SavedCharts = ({
             <div
               className={cn(
                 "group flex items-center gap-3 rounded-xl border px-3 py-2.5 transition-colors",
-                c.id === activeId ? "border-bamboo-300 bg-bamboo-50" : "border-line bg-canvas hover:bg-bamboo-50",
+                c.id === activeId
+                  ? "border-bamboo-400 bg-bamboo-200/50 shadow-[inset_3px_0_0_var(--color-bamboo-600)]"
+                  : "border-line bg-canvas hover:border-bamboo-300 hover:bg-bamboo-200/60",
               )}
             >
               <button

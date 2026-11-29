@@ -28,7 +28,7 @@ export const bambooTableTheme: ThemeConfig = {
       headerColor: "var(--color-muted)",
       headerSplitColor: "transparent",
       borderColor: "var(--color-line)",
-      rowHoverBg: "var(--color-bamboo-50)",
+      rowHoverBg: "color-mix(in srgb, var(--color-bamboo-200) 50%, transparent)",
       cellPaddingBlockSM: 10,
       cellPaddingInlineSM: 8,
       cellFontSizeSM: 13,

@@ -49,6 +49,10 @@ const PROCESSES = [
   { value: "KB_DOCUMENT", label: tr("Tài liệu tri thức") },
 ];
 
+// Inline width: antd's own InputNumber width (unlayered CSS) overrides Tailwind width utilities.
+// 210px fits a 15-digit amount with separators (100.000.000.000.000) and the "Không giới hạn" placeholder.
+const MONEY_INPUT_STYLE = { width: 210 };
+
 const money = {
   formatter: (v?: number | string) => `${v ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, "."),
   parser: (v?: string) => Number((v ?? "").replace(/\./g, "")),
@@ -148,7 +152,7 @@ export const ApprovalRulesPage = () => {
                   value={r.min_amount}
                   onChange={(v) => update(r.key, { min_amount: Number(v ?? 0) })}
                   {...money}
-                  className="w-44"
+                  style={MONEY_INPUT_STYLE}
                 />
               ) : (
                 formatMoney(r.min_amount)
@@ -166,7 +170,7 @@ export const ApprovalRulesPage = () => {
                   value={r.max_amount}
                   onChange={(v) => update(r.key, { max_amount: v === null ? null : Number(v) })}
                   {...money}
-                  className="w-44"
+                  style={MONEY_INPUT_STYLE}
                 />
               ) : r.max_amount === null ? (
                 tr("Không giới hạn")

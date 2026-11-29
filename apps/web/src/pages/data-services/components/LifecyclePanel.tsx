@@ -131,7 +131,7 @@ export const LifecyclePanel = () => {
           value={days}
           onChange={setDays}
           addonAfter={tr("ngày")}
-          className="w-48"
+          style={{ width: 192 }}
         />
         <Button type="primary" loading={busy} disabled={!days || days < 30} onClick={() => void saveRetention(days)}>
           {tr("Lưu thời hạn")}

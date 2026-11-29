@@ -213,7 +213,7 @@ export const ProjectForm = ({
             </Form.Item>
             <Form.Item name="budget" label={tr("Ngân sách (đồng)")}>
               <InputNumber<number>
-                className="w-full"
+                style={{ width: "100%" }}
                 min={0}
                 step={1000000}
                 formatter={(v) => (v == null ? "" : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","))}

@@ -26,6 +26,7 @@ import { fold } from "../../../utils/text";
 import { GROUP_LABEL, groupOf, titleFrom } from "../assistant";
 import type { HistoryGroup, Question } from "../types";
 import { tr } from "../../../i18n";
+import { navItemActiveClass, navItemIdleClass } from "../../../components/ui";
 
 const GROUPS: HistoryGroup[] = ["today", "yesterday", "lastWeek", "older"];
 
@@ -94,7 +95,7 @@ export const ChatSidebar = ({
                         className={cn(
                           "block w-full truncate rounded-lg px-2 py-2 text-left text-[13px] transition-colors",
                           "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500",
-                          active ? "bg-bamboo-50 font-semibold text-ink" : "text-body hover:bg-canvas hover:text-ink",
+                          active ? navItemActiveClass : navItemIdleClass,
                         )}
                       >
                         {titleFrom(x.question)}

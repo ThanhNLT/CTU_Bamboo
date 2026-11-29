@@ -21,7 +21,7 @@
 
 import { Segmented } from "antd";
 
-import { SearchInput } from "../../../components/ui";
+import { chipOffClass, chipOnClass, SearchInput } from "../../../components/ui";
 import { cn } from "../../../utils/cn";
 import { CATEGORY_LABEL, SCOPE_OPTIONS } from "../labels";
 import type { CategoryFilter, DocCategory, ScopeFilter } from "../types";
@@ -75,9 +75,7 @@ export const FilterSection = ({
             className={cn(
               "h-7 rounded-full px-3 text-[12px] font-medium transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bamboo-500",
-              active
-                ? "bg-bamboo-100 text-bamboo-800"
-                : "bg-black/[0.04] text-body hover:bg-black/[0.07] hover:text-ink",
+              active ? chipOnClass : chipOffClass,
             )}
           >
             {c === "all" ? tr("Tất cả") : CATEGORY_LABEL[c]} · <span className="tabular-nums">{counts[c] ?? 0}</span>

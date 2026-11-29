@@ -38,6 +38,7 @@ import { request } from "../../../api/client";
 import { cn } from "../../../utils/cn";
 import type { Attachment, DocPreview } from "../types";
 import { tr, trf } from "../../../i18n";
+import { chipOffClass, chipOnClass } from "../../../components/ui";
 
 const ZOOM_STEPS = [50, 75, 100, 125, 150];
 
@@ -87,7 +88,7 @@ const ImagePreview = ({ name, kind }: { name: string; kind: Attachment["kind"] }
 );
 
 const toolBtn =
-  "grid h-7 w-7 place-items-center rounded-full text-body transition-colors hover:bg-canvas disabled:cursor-default disabled:opacity-40 " +
+  "grid h-7 w-7 place-items-center rounded-full text-body transition-colors hover:bg-black/[0.06] disabled:cursor-default disabled:opacity-40 " +
   "focus-visible:outline-2 focus-visible:outline-bamboo-500";
 
 const useDownload = () => {
@@ -147,7 +148,7 @@ export const DocumentViewer = ({
             className={cn(
               "h-7 max-w-full truncate rounded-ui px-3 text-[12px] font-medium transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500",
-              i === active ? "bg-bamboo-100 text-bamboo-800" : "bg-black/[0.045] text-body hover:bg-black/[0.07]",
+              i === active ? chipOnClass : chipOffClass,
             )}
           >
             {a.name}
@@ -196,7 +197,7 @@ export const DocumentViewer = ({
         </div>
       )}
 
-      <div className="relative mt-3 min-h-[420px] flex-1 overflow-hidden rounded-xl bg-[#eef1ee]">
+      <div className="relative mt-3 min-h-[420px] flex-1 overflow-hidden rounded-xl bg-[var(--glass-well)]">
         <div className="absolute inset-0 overflow-auto px-6 pb-20 pt-6">
           {!file || file.scan === "clean" ? (
             <div

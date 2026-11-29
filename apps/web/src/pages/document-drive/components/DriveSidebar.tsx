@@ -22,6 +22,7 @@
 import { cn } from "../../../utils/cn";
 import type { DriveNavItem, DriveSection } from "../types";
 import { tr } from "../../../i18n";
+import { navItemActiveClass, navItemIdleClass } from "../../../components/ui";
 
 export const DriveSidebar = ({
   items,
@@ -49,19 +50,26 @@ export const DriveSidebar = ({
               title={hint}
               aria-current={selected ? "page" : undefined}
               className={cn(
-                "flex h-9 w-full items-center gap-2.5 rounded-ui px-2.5 text-left text-[13px] transition-colors",
+                "group flex h-9 w-full items-center gap-2.5 rounded-ui px-2.5 text-left text-[13px] transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500",
-                selected ? "bg-bamboo-50 font-semibold text-ink" : "text-body hover:bg-canvas hover:text-ink",
+                selected ? navItemActiveClass : navItemIdleClass,
               )}
             >
               <Icon
-                className={cn("h-4 w-4 shrink-0", selected ? "text-bamboo-700" : "text-muted")}
+                className={cn("h-4 w-4 shrink-0", selected ? "text-white" : "text-muted group-hover:text-white")}
                 strokeWidth={1.75}
                 aria-hidden
               />
               <span className="min-w-0 flex-1 truncate">{label}</span>
               {badge ? (
-                <span className="min-w-5 rounded-ui bg-canvas px-1.5 text-center text-[11px] font-medium tabular-nums text-muted">
+                <span
+                  className={cn(
+                    "min-w-5 rounded-ui px-1.5 text-center text-[11px] font-medium tabular-nums",
+                    selected
+                      ? "bg-white/25 text-white"
+                      : "bg-canvas text-muted group-hover:bg-white/25 group-hover:text-white",
+                  )}
+                >
                   {badge}
                 </span>
               ) : null}

@@ -528,9 +528,9 @@
 .ant-table-wrapper .ant-table .ant-table-thead > tr > th,
 .ant-table-wrapper .ant-table .ant-table-thead > tr > td,
 .ant-table-wrapper .ant-table .ant-table-tbody > tr > td:not(.ant-table-cell-fix-left):not(.ant-table-cell-fix-right),
-.ant-table-wrapper .ant-table .ant-table-placeholder,
-.ant-table-wrapper .ant-table .ant-table-placeholder > td,
-.ant-table-wrapper .ant-table .ant-table-placeholder:hover > td,
+.ant-table-wrapper .ant-table .ant-table-tbody > tr.ant-table-placeholder,
+.ant-table-wrapper .ant-table .ant-table-tbody > tr.ant-table-placeholder > td,
+.ant-table-wrapper .ant-table .ant-table-tbody > tr.ant-table-placeholder:hover > td,
 .ant-table-wrapper .ant-table .ant-table-container,
 .ant-table-wrapper .ant-table .ant-table-summary > tr > td {
   background: transparent;
@@ -720,4 +720,11 @@
 }
 .org-tree .ant-tree-switcher {
   justify-content: center;
+}
+
+/* Selected Select options use the solid bamboo fill (theme), so the multi-select tick must turn white to stay visible */
+.ant-select-dropdown
+  .ant-select-item-option-selected:not(.ant-select-item-option-disabled)
+  .ant-select-item-option-state {
+  color: #ffffff;
 }

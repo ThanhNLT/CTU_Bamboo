@@ -25,5 +25,5 @@ export const iconButtonClass =
 
 export const pillButtonClass =
   "inline-flex h-9 items-center gap-2 rounded-full border border-[var(--glass-card-edge)] bg-[var(--glass-card)] px-3.5 text-[13px] font-medium " +
-  "text-ink shadow-card transition-colors hover:bg-bamboo-50 " +
+  "text-ink shadow-card transition-colors hover:bg-bamboo-200/60 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bamboo-500";

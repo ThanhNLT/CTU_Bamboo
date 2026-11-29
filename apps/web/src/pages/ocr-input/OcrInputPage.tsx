@@ -639,6 +639,7 @@ export const OcrInputPage = () => {
                       render: (_: unknown, r: Row) => (
                         <InputNumber
                           aria-label={trf("Số lượng dòng {0}", [r.key + 1])}
+                          style={{ width: "100%" }}
                           min={0}
                           value={Number(r.quantity)}
                           onChange={(v) => setRow(r.key, { quantity: String(v ?? 0) })}
@@ -647,10 +648,11 @@ export const OcrInputPage = () => {
                     },
                     {
                       title: tr("Đơn giá"),
-                      width: 120,
+                      width: 150,
                       render: (_: unknown, r: Row) => (
                         <InputNumber
                           aria-label={trf("Đơn giá dòng {0}", [r.key + 1])}
+                          style={{ width: "100%" }}
                           min={0}
                           value={Number(r.unit_price)}
                           onChange={(v) => setRow(r.key, { unit_price: String(v ?? 0) })}
@@ -704,7 +706,7 @@ export const OcrInputPage = () => {
               <li key={r.id}>
                 <button
                   type="button"
-                  className="w-full rounded-xl border border-line bg-surface p-3 text-left hover:bg-bamboo-50"
+                  className="w-full rounded-xl border border-line bg-surface p-3 text-left hover:bg-bamboo-200/60"
                   onClick={() => {
                     setRecentOpen(false);
                     setParams({ attachment: r.id });

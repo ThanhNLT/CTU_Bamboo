@@ -122,7 +122,7 @@ export const SandboxModal = ({
               <button
                 type="button"
                 aria-label={trf("Xóa biến {0}", [i + 1])}
-                className="rounded-lg p-2 text-muted hover:bg-canvas"
+                className="rounded-lg p-2 text-muted hover:bg-black/[0.06]"
                 onClick={() => setRows(rows.filter((_, n) => n !== i))}
               >
                 <Trash2 className="h-4 w-4" aria-hidden />

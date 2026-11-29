@@ -19,8 +19,8 @@
  * limitations under the License.
  */
 
-import { BookOpen, Sparkles, X } from "lucide-react";
-import { useEffect, useRef, type ReactNode } from "react";
+import { BookOpen, Check, ChevronDown, Sparkles, X } from "lucide-react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { cn } from "../../../utils/cn";
 import type { Assistant } from "../types";
@@ -31,6 +31,137 @@ const SUGGESTIONS = [
   tr("Cần bao nhiêu báo giá khi mua hàng?"),
   tr("Nhà cung cấp mới được thêm vào danh mục thế nào?"),
 ];
+
+/** Hover and selected states mirror the app sidebar: solid bamboo on hover, the glass-green gradient when chosen. */
+const AssistantPicker = ({
+  assistants,
+  value,
+  onChange,
+  labelledBy,
+}: {
+  assistants: Assistant[];
+  value?: string;
+  onChange: (id: string) => void;
+  labelledBy: string;
+}) => {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const listId = useId();
+  const current = assistants.find((a) => a.id === value);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  const show = () => {
+    setActive(
+      Math.max(
+        0,
+        assistants.findIndex((a) => a.id === value),
+      ),
+    );
+    setOpen(true);
+  };
+  const pick = (id: string) => {
+    onChange(id);
+    setOpen(false);
+    buttonRef.current?.focus();
+  };
+
+  const onKeyDown = (e: KeyboardEvent) => {
+    if (!open) {
+      if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
+        e.preventDefault();
+        show();
+      }
+      return;
+    }
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActive((i) => (i + 1) % assistants.length);
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActive((i) => (i - 1 + assistants.length) % assistants.length);
+    } else if (e.key === "Home" || e.key === "End") {
+      e.preventDefault();
+      setActive(e.key === "Home" ? 0 : assistants.length - 1);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const a = assistants[active];
+      if (a) pick(a.id);
+    } else if (e.key === "Escape" || e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-labelledby={labelledBy}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={onKeyDown}
+        className={cn(
+          "inline-flex h-8 max-w-[260px] items-center gap-2 rounded-ui border bg-surface pl-3 pr-2 text-[12.5px] font-semibold text-ink",
+          "outline-none transition-colors hover:border-bamboo-400 focus-visible:border-bamboo-400 focus-visible:ring-3 focus-visible:ring-bamboo-100",
+          open ? "border-bamboo-400 ring-3 ring-bamboo-100" : "border-line",
+        )}
+      >
+        <span className="truncate">{current?.name ?? tr("Chọn trợ lý")}</span>
+        <ChevronDown
+          className={cn("h-4 w-4 shrink-0 text-muted transition-transform", open && "rotate-180")}
+          aria-hidden
+        />
+      </button>
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-labelledby={labelledBy}
+          className="absolute left-0 top-full z-30 m-0 mt-1.5 flex min-w-full max-w-[320px] list-none flex-col gap-0.5 rounded-xl border border-[var(--glass-card-edge)] bg-[var(--surface-solid)] p-1.5 shadow-card"
+        >
+          {assistants.map((a, i) => {
+            const selected = a.id === value;
+            return (
+              <li
+                key={a.id}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={selected}
+                onPointerEnter={() => setActive(i)}
+                onClick={() => pick(a.id)}
+                className={cn(
+                  "flex h-9 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-[13px]",
+                  "transition-[background-color,box-shadow,color] duration-200",
+                  selected
+                    ? "bg-[linear-gradient(180deg,#3e8a4f_0%,#2f7a3e_55%,#1f5e2e_100%)] font-semibold text-white shadow-glass-active"
+                    : i === active
+                      ? "bg-bamboo-600 text-white"
+                      : "text-body hover:bg-bamboo-600 hover:text-white",
+                )}
+              >
+                <span className="min-w-0 flex-1 truncate">{a.name}</span>
+                {selected && <Check className="h-4 w-4 shrink-0" aria-hidden />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+};
 
 export const ChatArea = ({
   assistants,
@@ -61,6 +192,7 @@ export const ChatArea = ({
 }) => {
   const scrollRef = useRef<HTMLDivElement>(null);
   const current = assistants.find((a) => a.id === assistantId);
+  const pickerLabelId = useId();
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -74,20 +206,15 @@ export const ChatArea = ({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-5">
         {assistants.length > 1 ? (
-          <label className="flex items-center gap-2 text-[12.5px] text-body">
-            <span>{tr("Trợ lý")}</span>
-            <select
+          <div className="flex items-center gap-2 text-[12.5px] text-body">
+            <span id={pickerLabelId}>{tr("Trợ lý")}</span>
+            <AssistantPicker
+              assistants={assistants}
               value={assistantId}
-              onChange={(e) => onAssistant(e.target.value)}
-              className="h-8 rounded-ui border border-line bg-surface px-3 text-[12.5px] font-semibold text-ink outline-none focus:border-bamboo-400 focus:ring-3 focus:ring-bamboo-100"
-            >
-              {assistants.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={onAssistant}
+              labelledBy={pickerLabelId}
+            />
+          </div>
         ) : (
           <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-ink">
             <BookOpen className="h-4 w-4 text-bamboo-600" aria-hidden />
@@ -108,7 +235,7 @@ export const ChatArea = ({
               type="button"
               onClick={onClearDoc}
               aria-label={tr("Bỏ giới hạn tài liệu")}
-              className="grid h-5 w-5 place-items-center rounded-ui text-bamboo-700 hover:bg-bamboo-50"
+              className="grid h-5 w-5 place-items-center rounded-ui text-bamboo-700 hover:bg-bamboo-200/60"
             >
               <X className="h-3.5 w-3.5" aria-hidden />
             </button>
@@ -147,7 +274,7 @@ export const ChatArea = ({
                 type="button"
                 onClick={() => onSuggestion(s)}
                 disabled={!canAsk}
-                className="h-7 shrink-0 whitespace-nowrap rounded-full bg-black/[0.045] px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bamboo-50 hover:text-bamboo-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500"
+                className="h-7 shrink-0 whitespace-nowrap rounded-full bg-black/[0.045] px-3 text-[12px] font-medium text-ink transition-colors hover:bg-bamboo-200/60 hover:text-bamboo-800 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500"
               >
                 {s}
               </button>

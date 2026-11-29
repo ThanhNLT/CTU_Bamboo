@@ -212,7 +212,7 @@ export const Gantt = ({
               key={t.id}
               role="row"
               className={cn(
-                "grid cursor-pointer grid-cols-[52px_1fr_44px] items-center border-b border-line/70 px-2 text-[12.5px] hover:bg-bamboo-50 md:grid-cols-[52px_1fr_120px_44px]",
+                "grid cursor-pointer grid-cols-[52px_1fr_44px] items-center border-b border-line/70 px-2 text-[12.5px] hover:bg-bamboo-200/60 md:grid-cols-[52px_1fr_120px_44px]",
                 t.has_children && "font-semibold",
                 t.late && "text-red-700",
               )}

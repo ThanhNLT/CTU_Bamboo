@@ -33,7 +33,7 @@ const Kbd = ({ children }: { children: string }) => (
 );
 
 const navBtn =
-  "inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium text-ink transition-colors hover:bg-canvas " +
+  "inline-flex h-8 items-center gap-1.5 px-3 text-[12.5px] font-medium text-ink transition-colors hover:bg-black/[0.06] " +
   "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-bamboo-500 disabled:cursor-default disabled:text-muted/60 disabled:hover:bg-transparent";
 
 export const TaskDetailHeader = ({

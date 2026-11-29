@@ -21,6 +21,7 @@
 
 import { useState } from "react";
 
+import { rowSelectedClass } from "../../../components/ui";
 import { cn } from "../../../utils/cn";
 import type { RunResult, RunRow } from "../types";
 import { tr } from "../../../i18n";
@@ -102,7 +103,7 @@ export const RecentRunsTable = ({
               return (
                 <tr
                   key={r.id}
-                  className={cn(bad ? "bg-red-50/70" : r.nodeId === selectedNodeId ? "bg-bamboo-50/60" : "")}
+                  className={cn(bad ? "bg-red-50/70" : r.nodeId === selectedNodeId ? rowSelectedClass : "")}
                 >
                   <td className="rounded-l-xl border-b border-line/70 py-2.5 pl-2 pr-3">
                     <button

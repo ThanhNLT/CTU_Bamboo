@@ -137,7 +137,7 @@ export const DashboardFilterBar = ({
                 type="button"
                 onClick={() => onProvinceChange("all")}
                 aria-label={tr("Bỏ lọc cơ sở")}
-                className="grid h-5 w-5 place-items-center rounded-ui hover:bg-canvas"
+                className="grid h-5 w-5 place-items-center rounded-ui hover:bg-black/[0.06]"
               >
                 <X className="h-3 w-3" />
               </button>

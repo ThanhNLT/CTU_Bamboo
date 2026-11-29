@@ -34,7 +34,7 @@ import { periodLabel } from "../shared/period";
 import { tr, trf } from "../../../i18n";
 
 const iconBtn =
-  "grid h-8 w-8 place-items-center rounded-full text-body hover:bg-canvas focus-visible:outline-2 focus-visible:outline-bamboo-500";
+  "grid h-8 w-8 place-items-center rounded-full text-body hover:bg-black/[0.06] focus-visible:outline-2 focus-visible:outline-bamboo-500";
 
 export type PositionAction = "edit" | "assign" | "end-assignment" | "close";
 

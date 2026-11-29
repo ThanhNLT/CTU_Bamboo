@@ -19,7 +19,7 @@
  * limitations under the License.
  */
 
-import { SearchInput } from "../../../components/ui";
+import { chipOffClass, chipOnClass, SearchInput } from "../../../components/ui";
 import { cn } from "../../../utils/cn";
 import type { DomainFilter } from "../types";
 import { tr } from "../../../i18n";
@@ -59,9 +59,7 @@ export const DataFilterBar = ({
             className={cn(
               "h-7 rounded-full px-3 text-[12px] font-medium transition-colors",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bamboo-500",
-              active
-                ? "bg-bamboo-100 text-bamboo-800"
-                : "bg-black/[0.04] text-body hover:bg-black/[0.07] hover:text-ink",
+              active ? chipOnClass : chipOffClass,
             )}
           >
             {d.key === "all" ? tr("Tất cả") : d.key} · <span className="tabular-nums">{d.count}</span>

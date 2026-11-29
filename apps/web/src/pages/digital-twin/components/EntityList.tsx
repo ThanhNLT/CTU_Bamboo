@@ -55,7 +55,9 @@ const EntityCard = ({
     className={cn(
       "flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors",
       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-bamboo-500",
-      selected ? "border-bamboo-200 bg-bamboo-50" : "border-line bg-surface shadow-card hover:border-bamboo-200",
+      selected
+        ? "border-bamboo-400 bg-bamboo-200/50 shadow-[inset_3px_0_0_var(--color-bamboo-600)]"
+        : "border-line bg-surface shadow-card hover:border-bamboo-300 hover:bg-bamboo-200/60",
     )}
   >
     <Dot tone={ENTITY_STATUS[entity.status].tone} size="md" className="mt-[7px]" />

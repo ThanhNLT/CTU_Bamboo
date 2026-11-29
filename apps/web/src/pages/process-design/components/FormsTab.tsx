@@ -122,7 +122,7 @@ export const FormsTab = ({
                     <button
                       type="button"
                       aria-label={tr("Xóa trường")}
-                      className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-red-600"
+                      className="ml-auto grid h-8 w-8 place-items-center rounded-lg text-muted hover:bg-black/[0.06] hover:text-red-600"
                       onClick={() => patch(i, { fields: f.fields.filter((_, n) => n !== j) })}
                     >
                       <Trash2 className="h-4 w-4" />

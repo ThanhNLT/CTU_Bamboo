@@ -107,7 +107,8 @@ export const RecordsTable = ({
                 const divider = !selected && rows[i + 1]?.id !== selectedId && i < rows.length - 1;
                 const td = cn(
                   "px-3 py-2.5 align-middle transition-colors",
-                  selected ? "bg-bamboo-50" : "group-hover:bg-canvas",
+                  // Solid tint plus an accent bar: the pale /50 tint vanished on the glass card.
+                  selected ? "bg-bamboo-200" : "group-hover:bg-black/[0.05]",
                   divider && "border-b border-line/70",
                 );
                 return (
@@ -126,11 +127,15 @@ export const RecordsTable = ({
                         onSelect(r.id);
                       }
                     }}
-                    className="group cursor-pointer outline-none focus-visible:[&>td]:bg-bamboo-50/60"
+                    className="group cursor-pointer outline-none focus-visible:[&>td]:bg-bamboo-200/70"
                   >
-                    <td className={cn(td, "rounded-l-xl")}>
-                      <div className="truncate font-semibold text-ink">{r.title}</div>
-                      <div className="mt-0.5 truncate text-[11.5px] text-muted">
+                    <td
+                      className={cn(td, "rounded-l-xl", selected && "shadow-[inset_4px_0_0_var(--color-bamboo-600)]")}
+                    >
+                      <div className={cn("truncate font-semibold", selected ? "text-bamboo-900" : "text-ink")}>
+                        {r.title}
+                      </div>
+                      <div className={cn("mt-0.5 truncate text-[11.5px]", selected ? "text-bamboo-800" : "text-muted")}>
                         <span className="font-mono tracking-tight">{r.code}</span> · {DOC_KIND_LABEL[r.type]} ·{" "}
                         {r.submitter}
                       </div>

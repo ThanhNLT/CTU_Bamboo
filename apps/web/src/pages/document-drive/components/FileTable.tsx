@@ -19,7 +19,7 @@
  * limitations under the License.
  */
 
-import { ConfigProvider, Popconfirm, Table, type TableColumnsType } from "antd";
+import { ConfigProvider, Empty, Popconfirm, Table, type TableColumnsType } from "antd";
 import { Trash2 } from "lucide-react";
 
 import { bambooTableTheme, Panel } from "../../../components/ui";
@@ -168,6 +168,8 @@ export const FileTable = ({
   emptyText: string;
 } & DeleteProps) => {
   const total = files.reduce((sum, f) => sum + (f.bytes ?? 0), 0);
+  // Same empty state as the list pages (e.g. internal orders): muted inbox icon on the card's own glass, no white fill.
+  const empty = <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyText} className="my-6" />;
   return (
     <Panel
       title={tr("Tệp")}
@@ -189,13 +191,13 @@ export const FileTable = ({
             scroll={{ x: 720 }}
             rowClassName={(f) => (f.scan === "clean" ? "cursor-pointer" : "cursor-not-allowed")}
             onRow={(f) => ({ onClick: () => f.scan === "clean" && onOpen(f) })}
-            locale={{ emptyText }}
+            locale={{ emptyText: empty }}
           />
         </ConfigProvider>
       ) : files.length ? (
         <FileCardGrid files={files} onOpen={onOpen} me={me} onDelete={onDelete} />
       ) : (
-        <p className="py-6 text-center text-[13px] text-muted">{emptyText}</p>
+        empty
       )}
     </Panel>
   );

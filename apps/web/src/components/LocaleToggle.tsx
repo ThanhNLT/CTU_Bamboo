@@ -43,7 +43,7 @@ export const LocaleToggle = ({ className }: { className?: string }) => {
             onClick={() => !on && setLocale(l.code)}
             className={cn(
               "h-8 min-w-10 rounded-full px-2.5 text-[12.5px] font-semibold uppercase transition-colors",
-              on ? "bg-bamboo-600 text-white shadow-sm" : "text-body hover:bg-bamboo-50",
+              on ? "bg-bamboo-600 text-white shadow-sm" : "text-body hover:bg-bamboo-200/60",
             )}
           >
             {l.code}

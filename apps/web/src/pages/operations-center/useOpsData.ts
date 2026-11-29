@@ -29,7 +29,7 @@ import { useOpsLiveTick } from "./live";
 import type { Company, CompanyKey, DailyPoint, Kpi, MonthlyPoint, OverdueRow, PendingRow, Period } from "./types";
 import { tr, trf } from "../../i18n";
 
-const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100"];
+const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#8b5cf6", "#d6336c"];
 const OTHER_COLOR = "#8a948e";
 export const OTHER_COMPANY = "__other__";
 

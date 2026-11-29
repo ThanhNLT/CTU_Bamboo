@@ -155,7 +155,9 @@ const CompanySwitcher = () => {
 const AppLauncher = () => {
   const { t } = useLocale();
   const content = (
-    <div className="w-[320px] flex flex-col gap-3 p-1">
+    // Capped to the viewport and scrolled inside: the full launcher is taller than most screens, and without a cap it
+    // stretched the page so the wheel scrolled past the content. overscroll-contain keeps the wheel from leaking out.
+    <div className="flex max-h-[calc(100dvh-120px)] w-[320px] flex-col gap-3 overflow-y-auto overscroll-contain p-1 pr-1.5">
       <div className="grid grid-cols-3 gap-1">
         {NAV_GROUPS.flatMap((g) => g.items.map((i) => ({ ...i, access: i.access ?? g.access }))).map(
           ({ key, label, to, icon: Icon, access }) => (

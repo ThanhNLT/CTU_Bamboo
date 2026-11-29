@@ -150,7 +150,7 @@ export const StorageCard = ({
           value={gb}
           onChange={setGb}
           addonAfter="GB"
-          className="w-full"
+          style={{ width: "100%" }}
         />
         <p className="mt-4 text-[13px] text-body">
           {tr("Mỗi tài khoản chỉ được giữ chừng này tệp do chính mình tải lên, kể cả khi đơn vị còn chỗ.")}
@@ -163,7 +163,7 @@ export const StorageCard = ({
           value={userGb}
           onChange={setUserGb}
           addonAfter="GB"
-          className="w-full"
+          style={{ width: "100%" }}
         />
       </Modal>
     </section>

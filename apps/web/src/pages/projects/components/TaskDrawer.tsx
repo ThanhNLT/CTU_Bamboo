@@ -277,7 +277,7 @@ export const TaskDrawer = ({
                 />
                 <Tooltip title={tr("Độ trễ (ngày) sau khi việc trước kết thúc; số âm là gối đầu")}>
                   <InputNumber
-                    className="w-[96px]"
+                    style={{ width: 96 }}
                     value={p.lag_days}
                     min={-365}
                     max={365}

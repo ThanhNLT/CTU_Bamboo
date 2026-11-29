@@ -163,7 +163,7 @@ export const ProjectPage = () => {
       <div className="flex flex-wrap items-start gap-3">
         <Link
           to="/p/projects"
-          className="mt-1 grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-50"
+          className="mt-1 grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-200/60"
           aria-label={tr("Danh sách dự án")}
         >
           <ArrowLeft className="h-5 w-5" />

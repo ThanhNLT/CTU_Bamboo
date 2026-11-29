@@ -47,7 +47,7 @@ export const KpiCard = ({ kpi }: { kpi: Kpi }) => {
           <button
             type="button"
             aria-label={trf("Định nghĩa: {0}", [kpi.label])}
-            className="grid h-5 w-5 shrink-0 place-items-center rounded-ui text-muted hover:bg-canvas hover:text-ink"
+            className="grid h-5 w-5 shrink-0 place-items-center rounded-ui text-muted hover:bg-black/[0.06] hover:text-ink"
           >
             <Info className="h-3.5 w-3.5" aria-hidden />
           </button>

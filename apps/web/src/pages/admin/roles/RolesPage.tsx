@@ -215,15 +215,32 @@ export const RolesPage = () => {
                     onClick={() => select(r.id)}
                     aria-current={on ? "true" : undefined}
                     className={cn(
-                      "block w-full rounded-xl px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-bamboo-500",
-                      on ? "bg-bamboo-50" : "hover:bg-canvas",
+                      // Same hover/selected treatment as the app sidebar so the current role reads at a glance.
+                      "group block w-full rounded-xl px-3 py-2.5 text-left transition-[background-color,box-shadow,color] duration-200",
+                      "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500",
+                      on
+                        ? "bg-[linear-gradient(180deg,#3e8a4f_0%,#2f7a3e_55%,#1f5e2e_100%)] shadow-glass-active"
+                        : "hover:bg-bamboo-600",
                     )}
                   >
-                    <span className="flex items-center gap-2 text-[13.5px] font-semibold text-ink">
-                      <KeyRound className={cn("h-3.5 w-3.5", on ? "text-bamboo-700" : "text-muted")} aria-hidden />{" "}
+                    <span
+                      className={cn(
+                        "flex items-center gap-2 text-[13.5px] font-semibold",
+                        on ? "text-white" : "text-ink group-hover:text-white",
+                      )}
+                    >
+                      <KeyRound
+                        className={cn("h-3.5 w-3.5", on ? "text-white" : "text-muted group-hover:text-white")}
+                        aria-hidden
+                      />{" "}
                       {r.name}
                     </span>
-                    <span className="mt-0.5 block text-[11.5px] text-muted">
+                    <span
+                      className={cn(
+                        "mt-0.5 block text-[11.5px]",
+                        on ? "text-white/85" : "text-muted group-hover:text-white/85",
+                      )}
+                    >
                       <span className="font-mono">{r.code}</span> · {r.role_permissions.length} {tr(" quyền · ")}{" "}
                       {active} {tr(" nơi được cấp")}
                     </span>

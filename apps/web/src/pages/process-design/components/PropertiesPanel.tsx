@@ -389,7 +389,7 @@ export const PropertiesPanel = ({
                     type="button"
                     disabled={!i.elementId}
                     onClick={() => i.elementId && onFocus(i.elementId)}
-                    className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-canvas disabled:cursor-default"
+                    className="flex w-full items-start gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] hover:bg-black/[0.06] disabled:cursor-default"
                   >
                     {i.level === "error" ? (
                       <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-red-600" aria-label={tr("Lỗi")} />

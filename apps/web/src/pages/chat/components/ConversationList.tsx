@@ -87,7 +87,9 @@ export const ConversationList = ({
               onClick={() => setFilter(value)}
               className={cn(
                 "h-7 rounded-full px-3 text-[12px] font-medium transition-colors",
-                filter === value ? "bg-bamboo-600 text-white" : "bg-[var(--glass-well)] text-body hover:bg-bamboo-50",
+                filter === value
+                  ? "bg-bamboo-600 text-white"
+                  : "bg-[var(--glass-well)] text-body hover:bg-bamboo-200/60",
               )}
             >
               {label}
@@ -111,7 +113,7 @@ export const ConversationList = ({
                 aria-current={active ? "true" : undefined}
                 className={cn(
                   "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition-colors",
-                  active ? "bg-bamboo-600 text-white" : "hover:bg-bamboo-50",
+                  active ? "bg-bamboo-600 text-white" : "hover:bg-bamboo-200/60",
                 )}
               >
                 <span

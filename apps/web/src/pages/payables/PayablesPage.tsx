@@ -121,7 +121,7 @@ const ReceiveModal = ({ request, onClose }: { request: PayableRequest; onClose: 
                 max={Number(l.quantity) - l.received}
                 value={qty[l.id]}
                 onChange={(v) => setQty((q) => ({ ...q, [l.id]: v }))}
-                className="w-full"
+                style={{ width: "100%" }}
               />
             ),
           },
@@ -205,7 +205,7 @@ const InvoiceModal = ({ request, onClose }: { request: PayableRequest; onClose: 
         </div>
         <InputNumber
           aria-label={tr("Số tiền hóa đơn")}
-          className="w-full"
+          style={{ width: "100%" }}
           min={0}
           value={amount}
           onChange={setAmount}
@@ -250,7 +250,7 @@ const PayModal = ({ invoice, onClose }: { invoice: Invoice; onClose: (saved: boo
       <div className="flex flex-col gap-3">
         <InputNumber
           aria-label={tr("Số tiền thanh toán")}
-          className="w-full"
+          style={{ width: "100%" }}
           min={0}
           max={Number(invoice.amount) - Number(invoice.paid_amount)}
           value={amount}

@@ -63,8 +63,8 @@ const MiniMonth = ({
                 d.isSame(now, "day")
                   ? "bg-bamboo-600 font-semibold text-white"
                   : list.length
-                    ? "bg-bamboo-50 font-semibold text-ink"
-                    : "text-body hover:bg-bamboo-50",
+                    ? "bg-bamboo-100 font-semibold text-bamboo-800 hover:bg-bamboo-200"
+                    : "text-body hover:bg-black/[0.06]",
               )}
               aria-label={trf("{0}: {1} lịch", [d.format("DD-MMM"), list.length])}
             >
@@ -124,7 +124,7 @@ export const QuarterView = ({
                     <button
                       type="button"
                       onClick={() => onOpen(e)}
-                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-bamboo-50"
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left hover:bg-bamboo-200/60"
                     >
                       <span className={cn("h-2 w-2 shrink-0 rounded-full", KIND_DOT[e.kind])} aria-hidden />
                       <span className="w-[88px] shrink-0 text-[12px] text-muted">

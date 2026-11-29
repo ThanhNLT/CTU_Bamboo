@@ -55,7 +55,9 @@ const Dropzone = ({ disabled, tall, onFile }: { disabled: boolean; tall: boolean
           "flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-[1.5px] border-dashed px-4 text-center transition-colors",
           "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-bamboo-500",
           tall ? "py-10" : "py-6",
-          over ? "border-bamboo-500 bg-bamboo-50" : "border-line bg-surface hover:border-bamboo-300 hover:bg-canvas",
+          over
+            ? "border-bamboo-500 bg-bamboo-50"
+            : "border-line bg-surface hover:border-bamboo-300 hover:bg-black/[0.06]",
           disabled && "pointer-events-none opacity-60",
         )}
       >

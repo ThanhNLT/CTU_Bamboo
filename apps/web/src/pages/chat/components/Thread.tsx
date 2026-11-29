@@ -272,7 +272,7 @@ export const Thread = ({
         <button
           type="button"
           onClick={onBack}
-          className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-50 lg:hidden"
+          className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-200/60 lg:hidden"
           aria-label={tr("Quay lại danh sách")}
         >
           <ArrowLeft className="h-5 w-5" />
@@ -293,7 +293,7 @@ export const Thread = ({
           <button
             type="button"
             onClick={() => (searching === null ? setSearching("") : (setSearching(null), setHits(null)))}
-            className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-50"
+            className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-200/60"
             aria-label={tr("Tìm trong cuộc trò chuyện")}
           >
             <Search className="h-[18px] w-[18px]" />
@@ -303,7 +303,7 @@ export const Thread = ({
           <button
             type="button"
             onClick={onInfo}
-            className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-50"
+            className="grid h-9 w-9 place-items-center rounded-full hover:bg-bamboo-200/60"
             aria-label={tr("Thông tin cuộc trò chuyện")}
           >
             <Info className="h-[18px] w-[18px]" />
@@ -455,7 +455,7 @@ export const Thread = ({
                     <button
                       type="button"
                       className={cn(
-                        "mb-5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted opacity-0 transition-opacity hover:bg-bamboo-50 focus:opacity-100 group-hover:opacity-100 max-md:opacity-60",
+                        "mb-5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-muted opacity-0 transition-opacity hover:bg-bamboo-200/60 focus:opacity-100 group-hover:opacity-100 max-md:opacity-60",
                         mine ? "order-first" : "",
                       )}
                       aria-label={tr("Thao tác với tin nhắn")}
@@ -513,7 +513,7 @@ export const Thread = ({
                     e.preventDefault();
                     pickMention(c);
                   }}
-                  className="w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-bamboo-50"
+                  className="w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-bamboo-200/60"
                 >
                   {c.person.full_name}
                 </button>
@@ -534,7 +534,7 @@ export const Thread = ({
               type="button"
               disabled={sending || !!editing}
               onClick={() => fileInput.current?.click()}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-bamboo-50 disabled:opacity-40"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted hover:bg-bamboo-200/60 disabled:opacity-40"
               aria-label={tr("Gửi tệp")}
             >
               <Paperclip className="h-5 w-5" />

@@ -30,6 +30,7 @@ import { sourceOf, valueLabel } from "../chart";
 import { CHART_TYPES } from "../chartTypes";
 import type { Catalog, ChartSpec, ChartType } from "../types";
 import { tr } from "../../../i18n";
+import { chipOffClass, chipOnClass } from "../../../components/ui";
 
 const MAX_METRICS = 4;
 const MAX_DIMENSIONS = 2;
@@ -189,7 +190,7 @@ export const ChartBuilder = ({
               className={cn(
                 "flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11.5px] font-medium transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-bamboo-500",
-                chartType === t.key ? "bg-bamboo-100 text-bamboo-800" : "bg-canvas text-body hover:bg-bamboo-50",
+                chartType === t.key ? chipOnClass : chipOffClass,
               )}
             >
               <span aria-hidden>{t.icon}</span>

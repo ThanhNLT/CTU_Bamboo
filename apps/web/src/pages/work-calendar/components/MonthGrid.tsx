@@ -70,7 +70,7 @@ export const MonthGrid = ({
                 type="button"
                 onClick={() => openDay(d)}
                 className={cn(
-                  "grid h-6 w-6 place-items-center self-end rounded-full text-[12px] font-semibold hover:bg-bamboo-50",
+                  "grid h-6 w-6 place-items-center self-end rounded-full text-[12px] font-semibold hover:bg-bamboo-200/60",
                   d.isSame(now, "day")
                     ? "bg-bamboo-600 text-white hover:bg-bamboo-700"
                     : inMonth
@@ -95,7 +95,7 @@ export const MonthGrid = ({
                   onClick={() => onOpen(e)}
                   className={cn(
                     "flex min-w-0 items-center gap-1 truncate rounded-md px-1 py-px text-left text-[11.5px] max-md:hidden",
-                    e.all_day ? cn("border-l-[3px] font-medium", KIND_STYLE[e.kind]) : "hover:bg-bamboo-50",
+                    e.all_day ? cn("border-l-[3px] font-medium", KIND_STYLE[e.kind]) : "hover:bg-bamboo-200/60",
                     e.my_response === "DECLINED" && "line-through opacity-60",
                   )}
                   title={e.title}

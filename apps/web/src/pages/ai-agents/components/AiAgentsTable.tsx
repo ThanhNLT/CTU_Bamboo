@@ -99,7 +99,7 @@ export const AiAgentsTable = ({
               const s = statsOf(stats, a.id);
               const st = STATUS[a.status];
               return (
-                <tr key={a.id} className="hover:bg-canvas">
+                <tr key={a.id} className="hover:bg-black/[0.06]">
                   <td className="border-b border-line/70 py-2.5 pr-3">
                     <span className="block font-semibold text-ink">{a.name}</span>
                     <span className="font-mono text-[11px] text-muted">{a.tool_list.join(" · ") || "—"}</span>

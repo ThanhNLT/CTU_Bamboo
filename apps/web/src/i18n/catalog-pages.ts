@@ -3570,4 +3570,8 @@ export const EN_PAGES: Record<string, string> = {
     "Erasure request recorded; the Lakehouse service carries it out within a few minutes",
   "Đã lưu thời hạn lưu": "Retention saved",
   "Đã xóa": "Erased",
+  "Màu điểm: từng cơ sở, xem danh sách bên cạnh": "Dot colour: one per site, see the list alongside",
+  "Thoát toàn màn hình": "Exit full screen",
+  "Mở rộng toàn màn hình": "Expand to full screen",
+  "Chọn trợ lý": "Choose an assistant",
 };

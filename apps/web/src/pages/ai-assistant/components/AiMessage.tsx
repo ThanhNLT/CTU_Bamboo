@@ -106,7 +106,7 @@ export const AiMessage = ({ q, onCopy, onRetry }: { q: Question; onCopy: () => v
                 <li key={c.n} className="min-w-0">
                   <Link
                     to={citationLink(c)}
-                    className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-black/[0.045] px-2 py-0.5 text-[12px] text-ink transition-colors hover:bg-bamboo-50 hover:text-bamboo-800"
+                    className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-black/[0.045] px-2 py-0.5 text-[12px] text-ink transition-colors hover:bg-bamboo-200/60 hover:text-bamboo-800"
                   >
                     <span className="shrink-0 font-semibold tabular-nums text-bamboo-700">{c.n}</span>
                     <span className="truncate">{citationLabel(c)}</span>

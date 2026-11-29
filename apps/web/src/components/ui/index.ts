@@ -27,6 +27,15 @@ export {
   smallPrimaryButtonClass,
   smallSecondaryButtonClass,
 } from "./buttons";
+export {
+  chipOffClass,
+  chipOnClass,
+  listItemHoverClass,
+  listItemSelectedClass,
+  navItemActiveClass,
+  navItemIdleClass,
+  rowSelectedClass,
+} from "./selection";
 export { bambooTableTheme } from "./tableTheme";
 export { SearchInput } from "./SearchInput";
 export { ComingSoon } from "./ComingSoon";

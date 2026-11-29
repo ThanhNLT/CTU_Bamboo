@@ -147,7 +147,7 @@ export const CalendarPage = () => {
           <Tooltip title={tr("Trước")}>
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full hover:bg-bamboo-50"
+              className="grid h-10 w-10 place-items-center rounded-full hover:bg-bamboo-200/60"
               onClick={() => setCursor(step(mode, cursor, -1))}
               aria-label={tr("Trước")}
             >
@@ -157,7 +157,7 @@ export const CalendarPage = () => {
           <Tooltip title={tr("Sau")}>
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full hover:bg-bamboo-50"
+              className="grid h-10 w-10 place-items-center rounded-full hover:bg-bamboo-200/60"
               onClick={() => setCursor(step(mode, cursor, 1))}
               aria-label={tr("Sau")}
             >

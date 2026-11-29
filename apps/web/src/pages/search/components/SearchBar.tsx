@@ -83,7 +83,7 @@ export const SearchBar = ({
           type="button"
           onClick={() => onChange("")}
           aria-label={tr("Xóa nội dung đang tìm")}
-          className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-canvas hover:text-ink"
+          className="absolute right-3 top-1/2 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-black/[0.06] hover:text-ink"
         >
           <X className="h-3.5 w-3.5" aria-hidden />
         </button>

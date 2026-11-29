@@ -111,12 +111,18 @@ export const OverdueTable = ({
             const on = r.company === highlight;
             const td = cn(
               "px-3 py-2.5 transition-colors",
-              on ? "bg-bamboo-50" : "group-hover:bg-canvas",
+              on ? "bg-bamboo-200/50" : "group-hover:bg-black/[0.04]",
               i < rows.length - 1 && !on && rows[i + 1]?.company !== highlight && "border-b border-line/70",
             );
             return (
               <tr key={r.code} className="group cursor-pointer" onClick={() => onHighlight(on ? undefined : r.company)}>
-                <td className={cn(td, "rounded-l-xl font-mono text-[11.5px] tracking-tight text-body")}>
+                <td
+                  className={cn(
+                    td,
+                    "rounded-l-xl font-mono text-[11.5px] tracking-tight text-body",
+                    on && "shadow-[inset_3px_0_0_var(--color-bamboo-600)]",
+                  )}
+                >
                   <Link
                     to={r.to}
                     onClick={(e) => e.stopPropagation()}

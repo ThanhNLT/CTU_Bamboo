@@ -481,7 +481,7 @@ export const CatalogPage = () => {
                 </Form.Item>
                 <Form.Item name="ref_price" label={tr("Giá tham khảo")}>
                   <InputNumber<number>
-                    className="w-full"
+                    style={{ width: "100%" }}
                     min={0}
                     step={1000}
                     formatter={(v) => `${v ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}

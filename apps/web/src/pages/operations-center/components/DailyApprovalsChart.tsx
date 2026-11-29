@@ -33,33 +33,6 @@ const DEFINITION =
   tr("Số hồ sơ hoàn tất toàn bộ chuỗi duyệt mỗi ngày (sự kiện COMPLETED), theo đơn vị cấp 1 của đơn vị lập. ") +
   tr("Nguồn: wf.approval_history, trong phạm vi bạn được xem.");
 
-const EndLabel = (props: {
-  x?: number | string;
-  y?: number | string;
-  index?: number;
-  value?: number | string;
-  text: string;
-  strong: boolean;
-  faded: boolean;
-  last: number;
-}) => {
-  const { x, y, index, value, text, strong, faded, last } = props;
-  if (index !== last || x == null || y == null) return null;
-  return (
-    <text
-      x={Number(x) + 8}
-      y={Number(y)}
-      dy={4}
-      fontSize={11}
-      fontWeight={strong ? 600 : 400}
-      fill="#36413a"
-      opacity={faded ? 0.45 : 1}
-    >
-      {text} {value}
-    </text>
-  );
-};
-
 export const DailyApprovalsChart = ({
   data,
   companies,
@@ -78,7 +51,6 @@ export const DailyApprovalsChart = ({
   onHighlight: (c?: CompanyKey) => void;
 }) => {
   const [asTable, setAsTable] = useState(false);
-  const last = data.length - 1;
 
   return (
     <ChartWidget
@@ -109,7 +81,7 @@ export const DailyApprovalsChart = ({
                 highlight === c.key ? "font-semibold text-ink" : "text-body",
               )}
             >
-              <span className="h-0.5 w-3.5 rounded-ui" style={{ background: c.color }} aria-hidden />
+              <span className="h-[3px] w-4 rounded-full" style={{ background: c.color }} aria-hidden />
               {c.name}
             </button>
           </li>
@@ -150,7 +122,7 @@ export const DailyApprovalsChart = ({
           aria-label={trf("Biểu đồ đường hồ sơ được duyệt mỗi ngày theo công ty, {0}", [rangeLabel])}
         >
           <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data} margin={{ top: 8, right: 110, bottom: 0, left: -18 }}>
+            <LineChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: -18 }}>
               <CartesianGrid vertical={false} stroke={GRID_STROKE} />
               <XAxis
                 dataKey="day"
@@ -179,7 +151,6 @@ export const DailyApprovalsChart = ({
                     dot={false}
                     activeDot={{ r: 4, stroke: "#fff", strokeWidth: 2 }}
                     isAnimationActive={false}
-                    label={<EndLabel text={c.short} strong={strong} faded={faded} last={last} />}
                   />
                 );
               })}
