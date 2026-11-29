@@ -317,6 +317,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
 ```
 
+- **Kho mã đang để riêng tư:** link `raw.githubusercontent.com` chỉ chạy khi kho công khai. Người có quyền đọc kho cài
+  [GitHub CLI](https://cli.github.com), chạy `gh auth login` (và `gh auth refresh -s read:packages` nếu image GHCR riêng tư), rồi:
+  `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.sh -H "Accept: application/vnd.github.raw" | sh`
+  (PowerShell: `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex`).
+  Trình cài tự dùng tài khoản GitHub CLI để tải cấu hình và đăng nhập `ghcr.io`.
 - Cài vào `~/.bamboo` (Windows: `%LOCALAPPDATA%\Bamboo`); sau đó điều khiển bằng `bamboo start | stop | status | logs | update | uninstall`.
 - Chọn bản: `curl -fsSL …/install.sh | sh -s -- --version 1.0.0` (PowerShell: `$env:BAMBOO_VERSION = "1.0.0"` trước lệnh).
 - Chạy lại lệnh cài (hoặc `bamboo update`) để nâng cấp; dữ liệu giữ nguyên, migration CSDL tự chạy. Tải bị ngắt thì chạy lại,

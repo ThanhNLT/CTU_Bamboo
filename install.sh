@@ -20,6 +20,8 @@
 
 # Cài và chạy Bamboo bằng một lệnh, từ image dựng sẵn trên GHCR, không cần mã nguồn hay công cụ dựng (Linux, macOS, WSL2):
 #   curl -fsSL https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.sh | sh
+# Kho riêng tư (cần GitHub CLI đã `gh auth login`):
+#   gh api repos/ThanhNLT/CTU_Bamboo/contents/install.sh -H "Accept: application/vnd.github.raw" | sh
 # Tùy chọn (truyền sau `sh -s --`, hoặc đặt biến môi trường tương ứng):
 #   --version X.Y.Z   bản phát hành (BAMBOO_VERSION, mặc định bản mới nhất)
 #   --dir DIR         thư mục cài (BAMBOO_HOME, mặc định ~/.bamboo)
@@ -157,10 +159,14 @@ if [ -n "$other" ] && [ "$FORCE" != 1 ]; then
 fi
 
 # --- 2. Tải cấu hình ----------------------------------------------------------------------------------------------------
+# Kho mã để riêng tư thì tải ẩn danh trả 404: dùng GitHub CLI (`gh auth login`) của người có quyền đọc kho.
+gh_ok() { command -v gh > /dev/null 2>&1 && gh auth token > /dev/null 2>&1; }
+PRIVATE_HINT="kho riêng tư thì cài GitHub CLI (https://cli.github.com) rồi chạy: gh auth login"
 if [ -z "$COMPOSE_SRC" ] && [ "$VERSION" = latest ]; then
     tag=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest" 2> /dev/null || true)
     VERSION="${tag##*/tag/v}"
-    case "$VERSION" in [0-9]*) ;; *) die "không đọc được bản phát hành mới nhất từ GitHub (kiểm tra Internet, hoặc dùng --version X.Y.Z)" ;; esac
+    case "$VERSION" in [0-9]*) ;; *) VERSION=$(gh_ok && gh release view -R "$REPO" --json tagName -q .tagName 2> /dev/null || true) && VERSION="${VERSION#v}" ;; esac
+    case "$VERSION" in [0-9]*) ;; *) die "không đọc được bản phát hành mới nhất từ GitHub (kiểm tra Internet; $PRIVATE_HINT; hoặc dùng --version X.Y.Z)" ;; esac
 fi
 
 tmp="$DIR/.compose.release.yml.new"
@@ -172,8 +178,9 @@ if [ -n "$COMPOSE_SRC" ]; then
 else
     say "Tải cấu hình Bamboo $VERSION"
     curl -fsSL --retry 3 --retry-delay 2 -o "$tmp" \
-        "https://github.com/$REPO/releases/download/v$VERSION/compose.release.yml" ||
-        die "không tải được compose.release.yml của bản $VERSION (https://github.com/$REPO/releases)"
+        "https://github.com/$REPO/releases/download/v$VERSION/compose.release.yml" 2> /dev/null ||
+        { gh_ok && gh release download "v$VERSION" -R "$REPO" -p compose.release.yml -O "$tmp" --clobber; } ||
+        die "không tải được compose.release.yml của bản $VERSION (https://github.com/$REPO/releases; $PRIVATE_HINT)"
 fi
 grep -q '^services:' "$tmp" || die "tệp cấu hình tải về không hợp lệ"
 mv "$tmp" "$DIR/compose.release.yml"
@@ -239,7 +246,12 @@ case "${1:-help}" in
     stop) docker compose stop ;;
     status) docker compose ps ;;
     logs) shift && docker compose logs -f --tail 100 "$@" ;;
-    update) shift && curl -fsSL https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.sh | sh -s -- --dir "$PWD" "$@" ;;
+    update)
+        shift
+        { curl -fsSL https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.sh 2> /dev/null ||
+            gh api repos/ThanhNLT/CTU_Bamboo/contents/install.sh -H "Accept: application/vnd.github.raw"; } |
+            sh -s -- --dir "$PWD" "$@"
+        ;;
     uninstall)
         printf 'Xóa toàn bộ dữ liệu Bamboo (CSDL, tệp, khóa OpenBao) và thư mục %s? Gõ yes để xác nhận: ' "$PWD"
         read -r ok < /dev/tty
@@ -270,7 +282,12 @@ say "Tải image (lần đầu khoảng 20 GB, các lần sau chỉ tải phần
 n=0
 until docker compose pull; do
     n=$((n + 1))
-    [ "$n" -ge 3 ] && die "tải image lỗi 3 lần liên tiếp (mạng, hoặc ổ đĩa Docker đầy: docker system df)"
+    # Image riêng tư trên GHCR: đăng nhập bằng token của GitHub CLI (cần quyền read:packages) rồi thử lại.
+    if [ "$n" = 1 ] && gh_ok; then
+        gh auth token | docker login ghcr.io -u "$(gh api user -q .login)" --password-stdin > /dev/null 2>&1 &&
+            say "Đã đăng nhập ghcr.io bằng tài khoản GitHub CLI"
+    fi
+    [ "$n" -ge 3 ] && die "tải image lỗi 3 lần liên tiếp: mạng, ổ đĩa Docker đầy (docker system df), hoặc image riêng tư (gh auth refresh -s read:packages rồi chạy lại)"
     warn "tải image lỗi, thử lại ($n/3); phần đã tải được giữ lại"
     sleep 5
 done

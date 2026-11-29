@@ -20,6 +20,8 @@
 # Cài và chạy Bamboo bằng một lệnh trên Windows 10/11 (Docker Desktop), từ image dựng sẵn trên GHCR, không cần mã nguồn,
 # Git hay make. Trong PowerShell:
 #   irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
+# Kho riêng tư (cần GitHub CLI đã `gh auth login`):
+#   gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex
 # Tùy chọn qua biến môi trường, đặt trước lệnh trên (ví dụ $env:BAMBOO_VERSION = "1.0.0"):
 #   BAMBOO_VERSION       bản phát hành (mặc định bản mới nhất)
 #   BAMBOO_HOME          thư mục cài (mặc định %LOCALAPPDATA%\Bamboo)
@@ -49,6 +51,9 @@ function Warn($m) { Write-Host "CẢNH BÁO: " -ForegroundColor Yellow -NoNewlin
 function Die($m) { Write-Host "LỖI: " -ForegroundColor Red -NoNewline; Write-Host $m; throw "Bamboo: cài đặt dừng" }
 function Older($a, $b) { return ([version]$a) -lt ([version]$b) }
 function Ver($s) { if ($s -match '(\d+\.\d+\.\d+)') { return $Matches[1] } return "" }
+# Kho mã để riêng tư thì tải ẩn danh trả 404: dùng GitHub CLI (gh auth login) của người có quyền đọc kho.
+function GhOk { if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { return $false }; gh auth token *> $null; return ($LASTEXITCODE -eq 0) }
+$PrivateHint = "kho riêng tư thì cài GitHub CLI (winget install GitHub.cli) rồi chạy: gh auth login"
 $DockerHelp = "cài Docker Desktop cho Windows (WSL2 backend): https://docs.docker.com/desktop/setup/install/windows-install/"
 
 function Invoke-Bamboo {
@@ -109,7 +114,10 @@ function Invoke-Bamboo {
             try {
                 $r = Invoke-WebRequest "https://api.github.com/repos/$Repo/releases/latest" -UseBasicParsing -ErrorAction Stop
                 $script:Version = ((ConvertFrom-Json $r.Content).tag_name).TrimStart("v")
-            } catch { Die "không đọc được bản phát hành mới nhất từ GitHub (kiểm tra Internet, hoặc đặt `$env:BAMBOO_VERSION)" }
+            } catch {
+                if (GhOk) { $script:Version = (gh release view -R $Repo --json tagName -q .tagName 2> $null) -replace "^v", "" }
+                if ($Version -notmatch '^\d') { Die "không đọc được bản phát hành mới nhất từ GitHub (kiểm tra Internet; $PrivateHint; hoặc đặt `$env:BAMBOO_VERSION)" }
+            }
         }
         Say "Tải cấu hình Bamboo $Version"
         $src = "https://github.com/$Repo/releases/download/v$Version/compose.release.yml"
@@ -117,7 +125,11 @@ function Invoke-Bamboo {
         for ($n = 1; $n -le 3 -and -not $ok; $n++) {
             try { Invoke-WebRequest $src -OutFile $tmp -UseBasicParsing -ErrorAction Stop; $ok = $true } catch { Start-Sleep 2 }
         }
-        if (-not $ok) { Die "không tải được compose.release.yml của bản $Version (https://github.com/$Repo/releases)" }
+        if (-not $ok -and (GhOk)) {
+            gh release download "v$Version" -R $Repo -p compose.release.yml -O $tmp --clobber
+            $ok = ($LASTEXITCODE -eq 0)
+        }
+        if (-not $ok) { Die "không tải được compose.release.yml của bản $Version (https://github.com/$Repo/releases; $PrivateHint)" }
     }
     if (-not (Select-String -Path $tmp -Pattern '^services:' -Quiet)) { Die "tệp cấu hình tải về không hợp lệ" }
     Move-Item $tmp $target -Force -ErrorAction Stop
@@ -178,7 +190,7 @@ if "%1"=="start" docker compose up -d --remove-orphans & goto :eof
 if "%1"=="stop" docker compose stop & goto :eof
 if "%1"=="status" docker compose ps & goto :eof
 if "%1"=="logs" docker compose logs -f --tail 100 %2 %3 %4 & goto :eof
-if "%1"=="update" powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:BAMBOO_HOME='%~dp0'; $env:BAMBOO_VERSION='%2'; irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex" & goto :eof
+if "%1"=="update" powershell -NoProfile -ExecutionPolicy Bypass -Command "$env:BAMBOO_HOME='%~dp0'; $env:BAMBOO_VERSION='%2'; try { $s = irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 } catch { $s = gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H 'Accept: application/vnd.github.raw' | Out-String }; iex $s" & goto :eof
 if "%1"=="uninstall" goto :uninstall
 echo bamboo start ^| stop ^| status ^| logs [dich vu] ^| update [X.Y.Z] ^| uninstall
 echo Truc tiep: cd /d %~dp0 ^&^& docker compose ^<lenh^>
@@ -208,7 +220,12 @@ rmdir /s /q "%~dp0"
             docker compose pull
             if ($LASTEXITCODE -eq 0) { break }
             $n++
-            if ($n -ge 3) { Die "tải image lỗi 3 lần liên tiếp (mạng, hoặc ổ đĩa Docker đầy: docker system df)" }
+            # Image riêng tư trên GHCR: đăng nhập bằng token của GitHub CLI (cần quyền read:packages) rồi thử lại.
+            if ($n -eq 1 -and (GhOk)) {
+                gh auth token | docker login ghcr.io -u (gh api user -q .login) --password-stdin *> $null
+                if ($LASTEXITCODE -eq 0) { Say "Đã đăng nhập ghcr.io bằng tài khoản GitHub CLI" }
+            }
+            if ($n -ge 3) { Die "tải image lỗi 3 lần liên tiếp: mạng, ổ đĩa Docker đầy (docker system df), hoặc image riêng tư (gh auth refresh -s read:packages rồi chạy lại)" }
             Warn "tải image lỗi, thử lại ($n/3); phần đã tải được giữ lại"
             Start-Sleep 5
         }

@@ -63,11 +63,15 @@ jobs:
         shell: bash
     steps:
       - name: Checkout như người dùng Windows (core.autocrlf=true)
+        env:
+          # Kho riêng tư: clone bằng token của workflow.
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config --global core.autocrlf true
-          git clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
+          auth="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c http.extraheader="$auth" clone --depth 1 "https://github.com/${GITHUB_REPOSITORY}.git" repo
           cd repo
-          git fetch --depth 1 origin "$GITHUB_SHA"
+          git -c http.extraheader="$auth" fetch --depth 1 origin "$GITHUB_SHA"
           git checkout -q FETCH_HEAD
       - name: Tệp văn bản giữ LF trong thư mục làm việc
         working-directory: repo
