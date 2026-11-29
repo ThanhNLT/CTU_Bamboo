@@ -99,7 +99,8 @@ jobs:
           $env:BAMBOO_COMPOSE = "$env:RUNNER_TEMP\compose.release.yml"
           $env:BAMBOO_HOME = "$env:RUNNER_TEMP\bamboo"
           $env:BAMBOO_NO_START = "1"
-          Get-Content -Raw install.ps1 | Invoke-Expression
+          # Như `irm | iex`: nội dung giải mã UTF-8 (PowerShell 5.1 đọc tệp không BOM theo bảng mã ANSI).
+          Get-Content -Raw -Encoding UTF8 install.ps1 | Invoke-Expression
           Get-Content "$env:BAMBOO_HOME\.env"
           if (-not (Select-String -Path "$env:BAMBOO_HOME\.env" -Pattern '^COMPOSE_FILE=compose.release.yml$' -Quiet)) { exit 1 }
           if (-not (Test-Path "$env:BAMBOO_HOME\bamboo.cmd")) { exit 1 }
