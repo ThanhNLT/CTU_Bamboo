@@ -59,4 +59,12 @@ BEGIN
             GRANT SELECT, UPDATE ON cdc.heartbeat TO bamboo_cdc;
         END IF;
     END IF;
+    -- lakehouse-sink thực hiện vòng đời dữ liệu Lakehouse (migration 069): đọc thời hạn lưu, đọc và cập nhật yêu cầu xóa.
+    IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'bamboo_lakehouse') AND to_regclass('meta.lakehouse_erasure') IS NOT NULL
+    THEN
+        EXECUTE format('GRANT CONNECT ON DATABASE %I TO bamboo_lakehouse', current_database());
+        GRANT USAGE ON SCHEMA meta TO bamboo_lakehouse;
+        GRANT SELECT ON meta.lakehouse_retention TO bamboo_lakehouse;
+        GRANT SELECT, UPDATE (status, processed_at, rows_deleted, error) ON meta.lakehouse_erasure TO bamboo_lakehouse;
+    END IF;
 END $$;

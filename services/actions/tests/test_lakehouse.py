@@ -150,3 +150,92 @@ def test_ghi_bronze_dung_mot_lan(lake_settings):
         zip(after.column("kafka_partition").to_pylist(), after.column("kafka_offset").to_pylist(), strict=True)
     )
     assert len(pairs) == len(set(pairs)) and after.num_rows >= rows.num_rows, "không ghi trùng sự kiện"
+
+
+def _event(tenant: str, record: str, when: dt.datetime, op: str = "u") -> bytes:
+    event = json.loads(json.dumps(EVENT))
+    event["after"] = {**event["after"], "tenant_id": tenant, "id": record}
+    event["op"] = op
+    us = int(when.timestamp() * 1_000_000)
+    event["source"] = {**event["source"], "ts_us": us, "ts_ms": us // 1000}
+    return json.dumps(event).encode()
+
+
+def _key(record: str) -> bytes:
+    return ls.record_key(record).encode()
+
+
+def _lake(tmp_path):
+    from pyiceberg.catalog.sql import SqlCatalog
+
+    cat = SqlCatalog("t", uri=f"sqlite:///{tmp_path}/catalog.db", warehouse=f"file://{tmp_path}")
+    return cat, ls.ensure_table(cat, "bronze.proc_purchase_request")
+
+
+def test_xoa_theo_yeu_cau_va_thoi_han_luu(tmp_path):
+    cat, table = _lake(tmp_path)
+    now = dt.datetime.now(dt.UTC)
+    old = now - dt.timedelta(days=400)
+    events = [
+        ("t-1", "a", old), ("t-1", "a", now), ("t-1", "b", old), ("t-1", "b", now),
+        ("t-2", "a", old), ("t-2", "c", now),
+    ]  # fmt: skip
+    for offset, (tenant, record, when) in enumerate(events):
+        row = ls.to_row(0, offset, _key(record), _event(tenant, record, when), now)
+        ls.write_batch(table, [row], {0: offset + 1})
+    assert ls.record_key("a") == '{"id":"a"}' and table.scan().to_arrow().num_rows == 6
+
+    assert ls.erase_record(table, "t-1", "a") == 2
+    table = cat.load_table("bronze.proc_purchase_request")
+    left = table.scan().to_arrow()
+    pairs = set(zip(left.column("tenant_id").to_pylist(), left.column("record_key").to_pylist(), strict=True))
+    assert ("t-1", '{"id":"a"}') not in pairs and ("t-2", '{"id":"a"}') in pairs, "chỉ xóa bản ghi của công ty yêu cầu"
+    assert ls.committed_offsets(table) == {0: 6}, "giữ vị trí Kafka để không đọc lại"
+    assert len(table.metadata.snapshots) == 1, "không còn snapshot cũ chứa dữ liệu đã xóa"
+    assert ls.erase_record(table, "t-1", "a") == 0, "xóa lần hai không đổi gì"
+
+    assert ls.apply_retention(table, "t-1", 365, now.date()) == 1, "dòng 400 ngày trước của t-1"
+    table = cat.load_table("bronze.proc_purchase_request")
+    assert table.scan().to_arrow().num_rows == 3 and ls.committed_offsets(table) == {0: 6}
+    assert ls.apply_retention(table, "t-2", 500, now.date()) == 0, "còn trong hạn"
+
+
+def test_vong_doi_doc_yeu_cau_tu_csdl(tmp_path, database):
+    cat, table = _lake(tmp_path)
+    now = dt.datetime.now(dt.UTC)
+    record = str(uuid.uuid4())
+    with psycopg.connect(database, autocommit=True) as conn:
+        tenant, person = (
+            str(x)
+            for x in conn.execute(
+                "SELECT test.id('TDX'), p.id FROM core.person p WHERE p.tenant_id = test.id('TDX') LIMIT 1"
+            ).fetchone()
+        )
+        for offset, when in enumerate((now - dt.timedelta(days=100), now)):
+            row = ls.to_row(0, offset, _key(record), _event(tenant, record, when), now)
+            ls.write_batch(table, [row], {0: offset + 1})
+        erasure = conn.execute(
+            """INSERT INTO meta.lakehouse_erasure (tenant_id, table_name, record_id, reason, requested_by)
+               VALUES (%s, 'proc.purchase_request', %s, 'Yêu cầu xóa dữ liệu cá nhân', %s) RETURNING id""",
+            (tenant, record, person),
+        ).fetchone()[0]
+        lifecycle = ls.Lifecycle.__new__(ls.Lifecycle)
+        lifecycle.open_table = lambda topic: cat.load_table(ls.table_name(topic))
+        assert lifecycle.run_erasures(conn) >= 1
+        status, deleted = conn.execute(
+            "SELECT status, rows_deleted FROM meta.lakehouse_erasure WHERE id = %s", (erasure,)
+        ).fetchone()
+        assert (status, deleted) == ("DONE", 2)
+        assert cat.load_table("bronze.proc_purchase_request").scan().to_arrow().num_rows == 0
+
+        conn.execute(
+            """INSERT INTO meta.lakehouse_retention (tenant_id, table_name, keep_days, updated_by)
+               VALUES (%s, '*', 30, %s) ON CONFLICT DO NOTHING""",
+            (tenant, person),
+        )
+        try:
+            row = ls.to_row(0, 2, _key(record), _event(tenant, record, now - dt.timedelta(days=60)), now)
+            ls.write_batch(cat.load_table("bronze.proc_purchase_request"), [row], {0: 3})
+            assert lifecycle.run_retention(conn, ["bms.proc.purchase_request"], now.date()) == 1
+        finally:
+            conn.execute("DELETE FROM meta.lakehouse_retention WHERE tenant_id = %s", (tenant,))
