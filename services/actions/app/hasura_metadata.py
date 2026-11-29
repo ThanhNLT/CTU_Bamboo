@@ -48,6 +48,8 @@ SCHEMAS = (
 )
 HIDDEN = {
     ("proc", "v_request_receipt"),
+    ("meta", "lakehouse_retention"),
+    ("meta", "lakehouse_erasure"),
     ("wf", "flow_sync"),
     ("wf", "v_flow_state"),
     ("core", "doc_sequence"),
@@ -465,6 +467,37 @@ def _payable_actions() -> list[dict]:
             "FinData!",
             roles,
             "Thay quy tắc hạn mức duyệt của một quy trình (quy tắc cũ hết hiệu lực, giữ lịch sử)",
+        ),
+    ]
+
+
+def _lakehouse_lifecycle_actions() -> list[dict]:
+    """Vòng đời dữ liệu Lakehouse (ADR #98): thời hạn lưu, xóa lịch sử của bản ghi theo yêu cầu; mô-đun `data`."""
+    roles = [ROLE, ADMIN_ROLE]
+    return [
+        _action(
+            "lakehouse_lifecycle",
+            "query",
+            [],
+            "FinData!",
+            roles,
+            "Bảng đưa vào Lakehouse, thời hạn lưu và yêu cầu xóa của công ty (cần data.lakehouse.manage)",
+        ),
+        _action(
+            "lakehouse_set_retention",
+            "mutation",
+            [("table_name", "String!"), ("keep_days", "Int")],
+            "FinData!",
+            roles,
+            "Đặt thời hạn lưu (ngày, tối thiểu 30) cho một bảng hoặc '*' (mặc định của công ty); keep_days rỗng để bỏ",
+        ),
+        _action(
+            "lakehouse_request_erasure",
+            "mutation",
+            [("table_name", "String!"), ("record_id", "uuid!"), ("reason", "String!")],
+            "FinData!",
+            roles,
+            "Yêu cầu xóa mọi lịch sử thay đổi của một bản ghi trong Lakehouse (lakehouse-sink thực hiện)",
         ),
     ]
 
@@ -1219,6 +1252,7 @@ def build(conn: psycopg.Connection) -> dict:
             ),
             *_project_actions(),
             *_payable_actions(),
+            *_lakehouse_lifecycle_actions(),
             _action(
                 "semantic_catalog",
                 "query",

@@ -17961,6 +17961,109 @@
       "comment": "Thay quy tắc hạn mức duyệt của một quy trình (quy tắc cũ hết hiệu lực, giữ lịch sử)"
     },
     {
+      "name": "lakehouse_lifecycle",
+      "definition": {
+        "kind": "synchronous",
+        "type": "query",
+        "handler": "{{ACTIONS_URL}}/actions/lakehouse_lifecycle",
+        "arguments": [],
+        "output_type": "FinData!",
+        "headers": [
+          {
+            "name": "x-actions-secret",
+            "value_from_env": "ACTIONS_SECRET"
+          }
+        ],
+        "forward_client_headers": true,
+        "timeout": 30
+      },
+      "permissions": [
+        {
+          "role": "user"
+        },
+        {
+          "role": "platform_admin"
+        }
+      ],
+      "comment": "Bảng đưa vào Lakehouse, thời hạn lưu và yêu cầu xóa của công ty (cần data.lakehouse.manage)"
+    },
+    {
+      "name": "lakehouse_set_retention",
+      "definition": {
+        "kind": "synchronous",
+        "type": "mutation",
+        "handler": "{{ACTIONS_URL}}/actions/lakehouse_set_retention",
+        "arguments": [
+          {
+            "name": "table_name",
+            "type": "String!"
+          },
+          {
+            "name": "keep_days",
+            "type": "Int"
+          }
+        ],
+        "output_type": "FinData!",
+        "headers": [
+          {
+            "name": "x-actions-secret",
+            "value_from_env": "ACTIONS_SECRET"
+          }
+        ],
+        "forward_client_headers": true,
+        "timeout": 30
+      },
+      "permissions": [
+        {
+          "role": "user"
+        },
+        {
+          "role": "platform_admin"
+        }
+      ],
+      "comment": "Đặt thời hạn lưu (ngày, tối thiểu 30) cho một bảng hoặc '*' (mặc định của công ty); keep_days rỗng để bỏ"
+    },
+    {
+      "name": "lakehouse_request_erasure",
+      "definition": {
+        "kind": "synchronous",
+        "type": "mutation",
+        "handler": "{{ACTIONS_URL}}/actions/lakehouse_request_erasure",
+        "arguments": [
+          {
+            "name": "table_name",
+            "type": "String!"
+          },
+          {
+            "name": "record_id",
+            "type": "uuid!"
+          },
+          {
+            "name": "reason",
+            "type": "String!"
+          }
+        ],
+        "output_type": "FinData!",
+        "headers": [
+          {
+            "name": "x-actions-secret",
+            "value_from_env": "ACTIONS_SECRET"
+          }
+        ],
+        "forward_client_headers": true,
+        "timeout": 30
+      },
+      "permissions": [
+        {
+          "role": "user"
+        },
+        {
+          "role": "platform_admin"
+        }
+      ],
+      "comment": "Yêu cầu xóa mọi lịch sử thay đổi của một bản ghi trong Lakehouse (lakehouse-sink thực hiện)"
+    },
+    {
       "name": "semantic_catalog",
       "definition": {
         "kind": "synchronous",

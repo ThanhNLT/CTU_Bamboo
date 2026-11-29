@@ -26,6 +26,7 @@ import { useSearchParams } from "react-router";
 import { DataFilterBar } from "./components/DataFilterBar";
 import { DatasetDetailPanel } from "./components/DatasetDetailPanel";
 import { DatasetList } from "./components/DatasetList";
+import { LifecyclePanel } from "./components/LifecyclePanel";
 import type { DomainFilter } from "./types";
 import { useLakehouseDatasets } from "./useLakehouse";
 import { domainCounts, filterDatasets } from "./utils";
@@ -116,6 +117,7 @@ export const DataServicesPage = () => {
         </p>
       </div>
       {body}
+      <LifecyclePanel />
     </div>
   );
 };
