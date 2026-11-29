@@ -17,7 +17,6 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-
 -- Vòng đời dữ liệu Lakehouse: thời hạn lưu, yêu cầu xóa lịch sử của bản ghi (069).
 
 SELECT test.fixture();

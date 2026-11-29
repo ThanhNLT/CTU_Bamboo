@@ -17,7 +17,6 @@
 -- See the License for the specific language governing permissions and
 -- limitations under the License.
 
-
 -- Vòng đời dữ liệu Lakehouse (ADR #98): thời hạn lưu theo công ty và bảng, xóa lịch sử thay đổi của một bản ghi theo yêu
 -- cầu (ví dụ dữ liệu cá nhân đã xóa ở CSDL giao dịch nhưng còn trong tầng bronze). CSDL chỉ ghi yêu cầu và kiểm quyền;
 -- lakehouse-sink (dịch vụ duy nhất được ghi vào Iceberg) thực hiện rồi bỏ snapshot cũ để dữ liệu đã xóa không còn đọc lại
