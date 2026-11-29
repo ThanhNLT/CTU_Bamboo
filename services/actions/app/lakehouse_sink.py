@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 0.5.2
+# @version 1.0.0
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -203,10 +203,14 @@ def apply_retention(table, tenant_id: str, keep_days: int, today: dt.date) -> in
 
 
 def bms_url(catalog_url: str) -> str:
-    """Địa chỉ CSDL nghiệp vụ `bms` với tài khoản của catalog (role bamboo_lakehouse, quyền hẹp ở grants.sql)."""
+    """Địa chỉ CSDL nghiệp vụ `bms` với tài khoản của catalog (role bamboo_lakehouse, quyền hẹp ở grants.sql).
+
+    Catalog của pyiceberg dùng địa chỉ SQLAlchemy (`postgresql+psycopg://`); psycopg chỉ nhận `postgresql://`, nên bỏ phần
+    driver sau dấu `+` của scheme."""
     from urllib.parse import urlparse, urlunparse
 
-    return urlunparse(urlparse(catalog_url)._replace(path="/bms"))
+    parts = urlparse(catalog_url)
+    return urlunparse(parts._replace(scheme=parts.scheme.split("+", 1)[0], path="/bms"))
 
 
 class Lifecycle:

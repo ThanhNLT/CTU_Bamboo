@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 0.5.2
+# @version 1.0.0
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -52,7 +52,7 @@ SETTINGS_SECRET = "bamboo-settings"
 HELPER = "_BAMBOO_"
 KUBECTL_IMAGE = "registry.k8s.io/kubectl:v1.37.2"
 BUSYBOX_IMAGE = "busybox:1.37.0"
-VERSION = "0.5.2"
+VERSION = "1.0.0"
 SKIP_PROFILES = {"test"}
 # Cần Docker API (bật/tắt container, đọc log container): không có tương đương trong cụm.
 SKIP_SERVICES = {"sleeper", "vector"}

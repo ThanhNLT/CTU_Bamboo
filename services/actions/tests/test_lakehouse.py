@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 0.5.2
+# @version 1.0.0
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -56,6 +56,17 @@ def test_ten_bang_va_topic():
         assert ls.TOPIC_PATTERN.match(topic)
     for topic in ("bms.cdc.heartbeat", "__debezium-heartbeat.bms", "bms.audit.log", "khac.proc.x"):
         assert not ls.TOPIC_PATTERN.match(topic), topic
+
+
+def test_dia_chi_csdl_cho_vong_doi_bo_driver_sqlalchemy():
+    # Catalog dùng địa chỉ SQLAlchemy; vòng đời dữ liệu mở bms bằng psycopg, vốn từ chối `postgresql+psycopg://`.
+    assert (
+        ls.bms_url("postgresql+psycopg://bamboo_lakehouse:pw@db:5432/lakehouse")
+        == "postgresql://bamboo_lakehouse:pw@db:5432/bms"
+    )
+    assert (
+        ls.bms_url("postgresql://u:p@h:5432/lakehouse?sslmode=require") == "postgresql://u:p@h:5432/bms?sslmode=require"
+    )
 
 
 def test_su_kien_thanh_dong_bronze():

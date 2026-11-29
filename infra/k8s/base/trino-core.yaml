@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 0.5.2
+# @version 1.0.0
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -42,7 +42,7 @@ spec:
       enableServiceLinks: false
       containers:
       - name: trino-core
-        image: ghcr.io/thanhnlt/bamboo-trino:0.5.2
+        image: ghcr.io/thanhnlt/bamboo-trino:1.0.0
         env:
         - name: MALLOC_ARENA_MAX
           value: '2'
