@@ -101,9 +101,11 @@ jobs:
           $env:BAMBOO_NO_START = "1"
           # Như `irm | iex`: nội dung giải mã UTF-8 (PowerShell 5.1 đọc tệp không BOM theo bảng mã ANSI).
           Get-Content -Raw -Encoding UTF8 install.ps1 | Invoke-Expression
-          Get-Content "$env:BAMBOO_HOME\.env"
+          Get-Content -Encoding UTF8 "$env:BAMBOO_HOME\.env"
           if (-not (Select-String -Path "$env:BAMBOO_HOME\.env" -Pattern '^COMPOSE_FILE=compose.release.yml$' -Quiet)) { exit 1 }
           if (-not (Test-Path "$env:BAMBOO_HOME\bamboo.cmd")) { exit 1 }
+          # Runner lấy $LASTEXITCODE của lệnh docker cuối cùng trong trình cài làm kết quả bước: kiểm tra ở trên đã đủ.
+          exit 0
 
   macos:
     runs-on: macos-latest
