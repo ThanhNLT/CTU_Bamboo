@@ -199,7 +199,7 @@ Danh sách đầy đủ thư viện Python, JavaScript và giấy phép: [NOTICE
 Chưa có trong phiên bản hiện tại, là hướng phát triển tiếp theo:
 
 - **Bảo mật:** mTLS cho kết nối tới PostgreSQL, Kafka, SeaweedFS.
-- **Vận hành:** Kubernetes nhiều node (storage ReadWriteMany, service mesh cho mTLS), External Secrets từ OpenBao.
+- **Vận hành:** Kubernetes nhiều node (storage ReadWriteMany, service mesh cho mTLS).
 - **Nghiệp vụ:** thuế GTGT tách dòng, trả trước, ghi nợ/ghi có trên hóa đơn; sửa quy tắc hạn mức theo đơn vị, nhóm hàng.
 - **Tầng 3:** ứng dụng ngành đầy đủ (OMS, MES/SCADA, EMR); hiện có hai mẫu chạy được là Kho hàng (`examples/kho-hang`) và
   Khách hàng (`examples/khach-hang`).
