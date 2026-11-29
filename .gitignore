@@ -23,6 +23,7 @@ __pycache__/
 .env
 docker-compose.override.yml
 compose.release.yml
+compose.oci.yml
 
 /backups/
 .agents/
