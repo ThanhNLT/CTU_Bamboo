@@ -25,6 +25,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ## [Chưa phát hành]
 
+## [1.0.0] - 2026-11-29
+
+Bản ổn định đầu tiên. Từ bản này, phiên bản tuân theo Semantic Versioning: thay đổi phá vỡ API GraphQL, `/api/v1`, `/ext-api/v1` hay cấu hình triển khai chỉ có ở bản chính tiếp theo.
+
 **Kho mã chuyển sang [ThanhNLT/CTU_Bamboo](https://github.com/ThanhNLT/CTU_Bamboo)** (26/11/2026, tài khoản CTUBamboo bị GitHub tạm khóa): toàn bộ lịch sử commit, nhánh và thẻ phiên bản giữ nguyên; image dựng sẵn chuyển sang `ghcr.io/thanhnlt/bamboo-*`. Pull request, issue và image cũ còn ở `CTUBamboo/Bamboo`, chưa truy cập được. Máy đã clone kho cũ: `git remote set-url origin https://github.com/ThanhNLT/CTU_Bamboo.git`.
 
 **Nâng cấp:** `make up` (migration 067 thêm nhận hàng, hóa đơn, thanh toán, 068 thêm phạm vi cho ứng dụng ngành, 069 thêm vòng đời dữ liệu Lakehouse; migration 065; `bootstrap` làm trống chỉ mục `documents` để thêm vector, `search-sync` tự nạp lại).
@@ -51,6 +55,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 - **Truy vết từ cổng API:** APISIX có span cho mọi yêu cầu (plugin `opentelemetry`) và gắn traceparent cho Hasura, `actions`, Keycloak; mọi Action của Hasura chuyển tiếp header của client (`forward_client_headers`) nên span của `actions` nằm cùng trace với cổng. Bật cùng lúc với truy vết của `actions` khi có `OTEL_EXPORTER_OTLP_ENDPOINT` (nhóm `observability`); không có thì cổng không lấy mẫu. Cổng chỉ nạp các plugin đang dùng thay cho danh sách mặc định của APISIX. Hasura CE không có span riêng, thời gian ở Hasura xem trong span của cổng.
 - **mTLS cho các chặng HTTP nội bộ:** tệp `infra/compose/mtls.yml` (tự thêm khi `BAMBOO_ENV=production`, hoặc `BAMBOO_MTLS=true`; CI chạy e2e với nó) đưa cổng APISIX → Hasura/actions/Keycloak, Hasura → actions và dịch vụ → Keycloak/Flowable/Hasura lên HTTPS bắt buộc chứng chỉ máy khách do CA nội bộ OpenBao cấp: Keycloak, Flowable TLS gốc; `actions` nghe HTTPS 8443 (HTTP chỉ còn 127.0.0.1); Hasura sau sidecar ghostunnel. Máy dev mặc định vẫn HTTP. `openbao-init` cấp thêm chứng chỉ cho từng dịch vụ (SAN là tên dịch vụ, khóa PKCS#8). Job `actions` của Prometheus và sink của Vector tách ra tệp riêng để thay bản HTTPS.
 - **Kubernetes (k3s) và Argo CD:** `tools/k8s/generate.py` sinh manifest Kustomize (`infra/k8s/base`, nhóm tùy chọn ở `components/`) từ cấu hình compose; overlay `ci` và `production`, Application của Argo CD tự đồng bộ từ `main`. Workflow `Kubernetes` kiểm manifest khớp compose, đúng schema và dựng phần lõi trên cụm k3s tạm rồi chạy kiểm thử cổng API (ADR #95). Compose vẫn là cách chạy chính.
+
+### Bảo mật
+
+- **Vá lỗ hổng thư viện:** Python nâng `pillow`, `fsspec`, `opentelemetry-api`, `filelock`, `setuptools`, `soupsieve` lên bản đã vá (`pip-audit` sạch); dịch vụ OCR ghim `pillow` 12.3.0, `fsspec` 2026.6.0, `opentelemetry-api` 1.45.2 (`torch` giữ 2.9.1 đến khi kiểm xong mô hình OCR trên 2.10); giao diện ép `path-to-regexp` ≥ 8.4.0 và `qs` ≥ 6.16.1 (`pnpm audit --prod` sạch).
 
 ### Sửa lỗi
 
@@ -418,7 +426,8 @@ docker compose -f oci://ghcr.io/thanhnlt/bamboo:0.1.0 up -d -y
 - `openbao-init` chờ `sys/init` tới 5 phút (raft chậm, hết giờ giữa chừng là mất khóa) và dừng rõ ràng khi thiếu file khóa.
 - `.dockerignore` để build image Python không gửi `node_modules` và tài liệu vào build context.
 
-[Chưa phát hành]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.2...HEAD
+[Chưa phát hành]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.2...v1.0.0
 [0.5.2]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.4.0...v0.5.0
