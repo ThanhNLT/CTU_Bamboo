@@ -37,6 +37,7 @@ CI (`.github/workflows/k8s.yml`) báo lỗi khi manifest lệch compose, kiểm 
 | `components/<nhóm>/` | Nhóm tùy chọn của compose (`observability`, `scan`), bật bằng `components:` trong overlay |
 | `overlays/ci/` | Cụm thử: image dựng tại chỗ thẻ `dev`, Secret `bamboo-settings` từ mặc định của dev (`settings.env`), bỏ dịch vụ nặng (AI, OCR, Trino, Kafka, IoT) |
 | `overlays/production/` | Image GHCR theo phiên bản, Ingress cho cổng API; Secret tạo ngoài Git |
+| `addons/external-secrets/` | Secret `bamboo-settings` lấy từ OpenBao/Vault qua External Secrets Operator (tùy chọn) |
 | `argocd/application.yaml` | Application của Argo CD trỏ vào `overlays/production` (tự đồng bộ, prune, selfHeal) |
 
 ## Cài trên k3s
@@ -51,7 +52,10 @@ CI (`.github/workflows/k8s.yml`) báo lỗi khi manifest lệch compose, kiểm 
    kubectl -n bamboo create secret generic bamboo-settings --from-env-file=.env
    ```
 
-   Hoặc dùng External Secrets Operator đọc từ OpenBao, Sealed Secrets: miễn ra Secret tên `bamboo-settings`.
+   Hoặc lấy từ OpenBao/Vault của doanh nghiệp bằng External Secrets Operator: ghi các biến vào khóa KV
+   `secret/bms/k8s-settings`, tạo Secret `openbao-eso` chứa `role-id`, `secret-id` của một AppRole chỉ đọc khóa đó, sửa
+   địa chỉ trong `addons/external-secrets/secret-store.yaml`, rồi thêm `components: [../../addons/external-secrets]`
+   vào `overlays/production/kustomization.yaml`. Secret `bamboo-settings` được tạo và đồng bộ mỗi giờ, không có trong Git.
 3. Sửa host trong `overlays/production/ingress.yaml`, đặt các URL công khai trong Secret theo tên miền đó.
 4. `kubectl apply -n argocd -f infra/k8s/argocd/application.yaml`. Argo CD dựng hệ thống và giữ cụm khớp nhánh `main`.
 

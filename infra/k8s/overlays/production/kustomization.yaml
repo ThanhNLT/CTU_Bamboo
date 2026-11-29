@@ -28,4 +28,5 @@ resources:
 # Nhóm tùy chọn như profile của compose:
 # components:
 #   - ../../components/observability
+#   - ../../addons/external-secrets   # Secret bamboo-settings lấy từ OpenBao/Vault (infra/k8s/README.md)
 #   - ../../components/scan
