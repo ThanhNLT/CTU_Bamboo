@@ -58,6 +58,17 @@ def test_ten_bang_va_topic():
         assert not ls.TOPIC_PATTERN.match(topic), topic
 
 
+def test_dia_chi_csdl_cho_vong_doi_bo_driver_sqlalchemy():
+    # Catalog dùng địa chỉ SQLAlchemy; vòng đời dữ liệu mở bms bằng psycopg, vốn từ chối `postgresql+psycopg://`.
+    assert (
+        ls.bms_url("postgresql+psycopg://bamboo_lakehouse:pw@db:5432/lakehouse")
+        == "postgresql://bamboo_lakehouse:pw@db:5432/bms"
+    )
+    assert (
+        ls.bms_url("postgresql://u:p@h:5432/lakehouse?sslmode=require") == "postgresql://u:p@h:5432/bms?sslmode=require"
+    )
+
+
 def test_su_kien_thanh_dong_bronze():
     now = dt.datetime(2026, 10, 5, tzinfo=dt.UTC)
     row = ls.to_row(0, 41, b'{"id":"pr-1"}', json.dumps(EVENT).encode(), now)
