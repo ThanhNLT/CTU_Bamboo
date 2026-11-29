@@ -1452,5 +1452,10 @@
   "Số tiền trả phải lớn hơn 0 và không quá {0} còn nợ": "The payment must be greater than 0 and no more than the {0} still owed",
   "Đề nghị {0} chưa có nhà cung cấp": "Request {0} has no supplier yet",
   "Đối trừ công nợ giữa hai pháp nhân trong cùng tập đoàn": "Netting is only between two legal entities of the same group",
-  "since phải là thời điểm ISO 8601": "since must be an ISO 8601 timestamp"
+  "since phải là thời điểm ISO 8601": "since must be an ISO 8601 timestamp",
+  "Bảng {0} không đưa vào Lakehouse": "Table {0} is not loaded into the Lakehouse",
+  "Cần quyền data.lakehouse.manage": "Permission data.lakehouse.manage is required",
+  "Ghi rõ lý do xóa (ít nhất 10 ký tự)": "Give the reason for erasure (at least 10 characters)",
+  "Mã bản ghi phải là UUID": "The record ID must be a UUID",
+  "Thời hạn lưu tối thiểu 30 ngày": "The retention period is at least 30 days"
 }

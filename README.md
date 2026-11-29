@@ -201,7 +201,6 @@ Chưa có trong phiên bản hiện tại, là hướng phát triển tiếp the
 - **Bảo mật:** mTLS cho kết nối tới PostgreSQL, Kafka, SeaweedFS.
 - **Vận hành:** Kubernetes nhiều node (storage ReadWriteMany, service mesh cho mTLS).
 - **Nghiệp vụ:** thuế GTGT tách dòng, trả trước, ghi nợ/ghi có trên hóa đơn; sửa quy tắc hạn mức theo đơn vị, nhóm hàng.
-- **Lakehouse:** chính sách vòng đời và xóa dữ liệu.
 - **Tầng 3:** ứng dụng ngành đầy đủ (OMS, MES/SCADA, EMR); hiện có hai mẫu chạy được là Kho hàng (`examples/kho-hang`) và
   Khách hàng (`examples/khach-hang`).
 

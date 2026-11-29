@@ -277,6 +277,9 @@ CATALOG: tuple[Module, ...] = (
             {
                 "lakehouse_datasets",
                 "lakehouse_preview",
+                "lakehouse_lifecycle",
+                "lakehouse_set_retention",
+                "lakehouse_request_erasure",
                 "semantic_catalog",
                 "semantic_query",
                 "lineage_refresh",

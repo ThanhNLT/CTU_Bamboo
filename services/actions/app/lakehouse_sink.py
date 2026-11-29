@@ -35,6 +35,9 @@ FLUSH_SECONDS = 30.0
 TOPIC_REFRESH_SECONDS = 60.0
 SNAPSHOT_RETENTION = dt.timedelta(hours=24)
 EXPIRE_SECONDS = 3600.0
+# Vòng đời dữ liệu (migration 069): yêu cầu xóa xử lý mỗi 2 phút, thời hạn lưu áp dụng mỗi 6 giờ.
+ERASURE_SECONDS = 120.0
+RETENTION_SECONDS = 6 * 3600.0
 
 
 def table_name(topic: str) -> str:
@@ -154,6 +157,137 @@ def expire_snapshots(table, now: dt.datetime) -> int:
     return len(old)
 
 
+def purge_history(table) -> None:
+    """Bỏ mọi snapshot trừ snapshot hiện tại: dữ liệu vừa xóa không còn đọc lại được bằng time travel."""
+    current = table.current_snapshot()
+    if current is not None and len(table.metadata.snapshots) > 1:
+        table.maintenance.expire_snapshots().older_than(
+            dt.datetime.fromtimestamp(current.timestamp_ms / 1000, dt.UTC)
+        ).commit()
+
+
+def delete_rows(table, row_filter) -> int:
+    """Xóa các dòng khớp điều kiện, giữ vị trí Kafka đã ghi trong snapshot mới; trả số dòng đã xóa."""
+    count = table.scan(row_filter=row_filter, selected_fields=("kafka_offset",)).to_arrow().num_rows
+    if count:
+        offsets = committed_offsets(table)
+        table.delete(
+            delete_filter=row_filter,
+            snapshot_properties={OFFSETS_PROPERTY: json.dumps({str(p): o for p, o in sorted(offsets.items())})},
+        )
+    return count
+
+
+def record_key(record_id: str) -> str:
+    """Khóa bản ghi như Debezium ghi (JSON không khoảng trắng, khóa chính `id`)."""
+    return json.dumps({"id": record_id}, separators=(",", ":"))
+
+
+def erase_record(table, tenant_id: str, record_id: str) -> int:
+    from pyiceberg.expressions import And, EqualTo
+
+    count = delete_rows(table, And(EqualTo("tenant_id", tenant_id), EqualTo("record_key", record_key(record_id))))
+    if count:
+        purge_history(table)
+    return count
+
+
+def apply_retention(table, tenant_id: str, keep_days: int, today: dt.date) -> int:
+    from pyiceberg.expressions import And, EqualTo, LessThan
+
+    cutoff = today - dt.timedelta(days=keep_days)
+    count = delete_rows(table, And(EqualTo("tenant_id", tenant_id), LessThan("source_date", cutoff.isoformat())))
+    if count:
+        purge_history(table)
+    return count
+
+
+def bms_url(catalog_url: str) -> str:
+    """Địa chỉ CSDL nghiệp vụ `bms` với tài khoản của catalog (role bamboo_lakehouse, quyền hẹp ở grants.sql)."""
+    from urllib.parse import urlparse, urlunparse
+
+    return urlunparse(urlparse(catalog_url)._replace(path="/bms"))
+
+
+class Lifecycle:
+    """Thực hiện yêu cầu xóa và thời hạn lưu ghi trong meta.lakehouse_erasure, meta.lakehouse_retention."""
+
+    def __init__(self, settings: config.Settings, open_table):
+        self.url = bms_url(settings.lakehouse_catalog_url)
+        self.open_table = open_table
+        self.last_erasure = 0.0
+        self.last_retention = 0.0
+
+    def _table(self, name: str):
+        """Bảng bronze của `schema.bảng`; None khi bảng chưa có dữ liệu thay đổi nào."""
+        topic = f"bms.{name}"
+        if not TOPIC_PATTERN.match(topic):
+            return None
+        return self.open_table(topic)
+
+    def run_erasures(self, conn) -> int:
+        done = 0
+        rows = conn.execute(
+            """SELECT id, tenant_id, table_name, record_id FROM meta.lakehouse_erasure
+               WHERE status = 'PENDING' ORDER BY requested_at LIMIT 20"""
+        ).fetchall()
+        for erasure_id, tenant_id, name, record_id in rows:
+            try:
+                table = self._table(name)
+                count = erase_record(table, str(tenant_id), str(record_id)) if table is not None else 0
+                conn.execute(
+                    """UPDATE meta.lakehouse_erasure SET status = 'DONE', processed_at = now(), rows_deleted = %s,
+                              error = NULL WHERE id = %s""",
+                    (count, erasure_id),
+                )
+                log.info("đã xóa %s dòng lịch sử của %s trong %s", count, record_id, name)
+                done += 1
+            except Exception as exc:  # noqa: BLE001
+                conn.execute(
+                    """UPDATE meta.lakehouse_erasure SET status = 'FAILED', processed_at = now(), error = %s
+                       WHERE id = %s""",
+                    (str(exc)[:500], erasure_id),
+                )
+                log.warning("không xóa được %s trong %s: %s", record_id, name, exc)
+        return done
+
+    def run_retention(self, conn, topics: list[str], today: dt.date) -> int:
+        rules = conn.execute("SELECT tenant_id, table_name, keep_days FROM meta.lakehouse_retention").fetchall()
+        default = {str(t): d for t, name, d in rules if name == "*"}
+        specific = {(str(t), name): d for t, name, d in rules if name != "*"}
+        removed = 0
+        tenants = set(default) | {t for t, _ in specific}
+        for topic in topics:
+            name = topic.split(".", 1)[1]
+            for tenant in tenants:
+                keep = specific.get((tenant, name), default.get(tenant))
+                if keep is None:
+                    continue
+                try:
+                    if n := apply_retention(self.open_table(topic), tenant, keep, today):
+                        log.info("bỏ %s dòng quá %s ngày của %s (công ty %s)", n, keep, name, tenant)
+                        removed += n
+                except Exception as exc:  # noqa: BLE001
+                    log.warning("không áp được thời hạn lưu cho %s: %s", name, exc)
+        return removed
+
+    def run(self, topics: list[str], force: bool = False) -> None:
+        import psycopg
+
+        now = time.monotonic()
+        erasure_due = force or now - self.last_erasure > ERASURE_SECONDS
+        retention_due = force or now - self.last_retention > RETENTION_SECONDS
+        if not (erasure_due or retention_due):
+            return
+        with psycopg.connect(self.url, autocommit=True) as conn:
+            if erasure_due:
+                self.run_erasures(conn)
+                self.last_erasure = now
+            if retention_due:
+                self.run_retention(conn, topics, dt.datetime.now(dt.UTC).date())
+                self.last_retention = now
+
+
 def write_batch(table, rows: list[dict], next_offsets: dict[int, int]) -> None:
     import pyarrow as pa
 
@@ -181,6 +315,7 @@ class Sink:
         self.assigned: set = set()
         self.last_refresh = 0.0
         self.last_expire = time.monotonic()
+        self.lifecycle = Lifecycle(settings, self.table)
 
     def refresh_assignment(self) -> None:
         import kafka
@@ -240,6 +375,10 @@ class Sink:
             log.info("đã ghi %s thay đổi vào %s bảng", count, len(pending))
         if time.monotonic() - self.last_expire > EXPIRE_SECONDS:
             self.expire()
+        try:
+            self.lifecycle.run(sorted({tp.topic for tp in self.assigned}))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("chưa chạy được vòng đời dữ liệu: %s", exc)
         return count
 
     def expire(self) -> None:

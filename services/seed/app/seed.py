@@ -476,6 +476,7 @@ class Seeder:
                     "core.module.manage",
                     "core.ai.manage",
                     "wf.approval_rule.manage",
+                    "data.lakehouse.manage",
                 ],
             ),
         }
