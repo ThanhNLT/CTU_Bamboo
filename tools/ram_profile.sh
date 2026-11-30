@@ -52,7 +52,13 @@ if [ -z "$mode" ]; then
     fi
     [ -z "$kb" ] && [ -r /proc/meminfo ] && kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo)
     [ -z "$kb" ] && kb=$(($(sysctl -n hw.memsize 2> /dev/null || echo 0) / 1024))
-    if [ "$kb" -ge $((12 * 1024 * 1024)) ]; then mode=16; else mode=8; fi
+    if [ "$kb" -ge $((24 * 1024 * 1024)) ]; then
+        mode=32
+    elif [ "$kb" -ge $((12 * 1024 * 1024)) ]; then
+        mode=16
+    else
+        mode=8
+    fi
     min=${BAMBOO_AI_MIN_RAM_GB:-$(env_value BAMBOO_AI_MIN_RAM_GB)}
     case "${COMPOSE_FILE:-}" in
         *mac.yml*) ;;
@@ -62,11 +68,40 @@ if [ -z "$mode" ]; then
             fi
             ;;
     esac
-    echo "Tự chọn mức RAM $mode (Docker thấy $((kb / 1024)) MB); đặt BAMBOO_RAM=8 hoặc 16 để chọn tay" >&2
+    echo "Tự chọn mức RAM $mode (Docker thấy $((kb / 1024)) MB); đặt BAMBOO_RAM=8, 16 hoặc 32 để chọn tay" >&2
 fi
 
+# PostgreSQL theo RAM Docker thấy (shared_buffers khoảng 1/16, effective_cache_size khoảng 1/3, tính cả các dịch vụ khác
+# cùng máy); giá trị đặt trong .env được giữ.
+pg() {
+    local pair name value
+    for pair in "PG_SHARED_BUFFERS $1" "PG_EFFECTIVE_CACHE_SIZE $2" "PG_WORK_MEM $3" "PG_MAINTENANCE_WORK_MEM $4"; do
+        name=${pair% *}
+        value=${!name:-$(env_value "$name")}
+        echo "export $name=\"${value:-${pair#* }}\""
+    done
+}
+
 case "$mode" in
+    32)
+        cat << 'VARS'
+export OLLAMA_MAX_LOADED_MODELS="${OLLAMA_MAX_LOADED_MODELS:-3}"
+export AI_KEEP_ALIVE="${AI_KEEP_ALIVE:-15m}"
+export KEYCLOAK_HEAP="${KEYCLOAK_HEAP:--Xms256m -Xmx1g}"
+export FLOWABLE_JAVA_OPTS="${FLOWABLE_JAVA_OPTS:--Xms256m -Xmx1g}"
+export KAFKA_HEAP="${KAFKA_HEAP:--Xms256m -Xmx1g}"
+export DEBEZIUM_JAVA_OPTS="${DEBEZIUM_JAVA_OPTS:--Xms128m -Xmx768m}"
+export TIKA_JAVA_OPTS="${TIKA_JAVA_OPTS:--Xmx1g}"
+export MEILI_MAX_INDEXING_MEMORY="${MEILI_MAX_INDEXING_MEMORY:-1 GiB}"
+export KEYCLOAK_DB_POOL="${KEYCLOAK_DB_POOL:-30}"
+export ACTIONS_DB_POOL="${ACTIONS_DB_POOL:-20}"
+export SLEEPER_IDLE_SECONDS="${SLEEPER_IDLE_SECONDS:-900}"
+VARS
+        pg 1GB 8GB 32MB 512MB
+        echo "Mức RAM 32: heap JVM, bộ đệm PostgreSQL và kết nối CSDL lớn hơn; dịch vụ dùng thưa ngủ sau 15 phút" >&2
+        ;;
     16)
+        pg 512MB 4GB 16MB 256MB
         echo "Mức RAM 16: đầy đủ chức năng, gồm AI (Ollama, OCR ngủ khi nhàn rỗi)" >&2
         ;;
     8)
@@ -83,10 +118,11 @@ export KEYCLOAK_DB_POOL="${KEYCLOAK_DB_POOL:-10}"
 export GATEWAY_WORKERS="${GATEWAY_WORKERS:-1}"
 export SLEEPER_IDLE_SECONDS="${SLEEPER_IDLE_SECONDS:-120}"
 VARS
+        pg 128MB 1GB 4MB 64MB
         echo "Mức RAM 8: đầy đủ chức năng kể cả AI, tiết kiệm RAM (mỗi lúc một mô hình AI, dịch vụ dùng thưa ngủ sớm)" >&2
         ;;
     *)
-        echo "BAMBOO_RAM phải là 8 hoặc 16 (đang là '$mode')" >&2
+        echo "BAMBOO_RAM phải là 8, 16 hoặc 32 (đang là '$mode')" >&2
         exit 1
         ;;
 esac
@@ -117,6 +153,11 @@ if [ "$n" -gt 0 ] && awk -v c="$cpus" -v n="$n" 'BEGIN { exit !(c > n) }'; then
     cpus=$n
 fi
 echo "export BAMBOO_CPU_LIMIT=$cpus"
+# Worker của cổng API theo số lõi Docker có: nửa số lõi, từ 2 đến 4 (mức RAM 8 đã chọn 1 ở trên).
+gw=$((n / 2))
+[ "$gw" -lt 2 ] && gw=2
+[ "$gw" -gt 4 ] && gw=4
+echo "export GATEWAY_WORKERS=\"\${GATEWAY_WORKERS:-$gw}\""
 case "${COMPOSE_FILE:-$(env_value COMPOSE_FILE)}" in
     *gpu.yml*)
         echo "CẢNH BÁO: COMPOSE_FILE ép GPU (infra/compose/gpu.yml): Docker không cấp được GPU thì Ollama, OCR không chạy và ai-worker chờ mãi; OCR cũng không tự tải PyTorch CUDA. Xóa dòng COMPOSE_FILE trong .env, sleeper tự dò GPU (ADR #79)" >&2
@@ -136,9 +177,9 @@ esac
 profiles=${COMPOSE_PROFILES:-$(env_value COMPOSE_PROFILES)}
 add_profile() { case ",$profiles," in *",$1,"*) ;; *) profiles=${profiles:+$profiles,}$1 ;; esac; }
 obs=${BAMBOO_OBSERVABILITY:-$(env_value BAMBOO_OBSERVABILITY)}
-[ -z "$obs" ] && { [ "$mode" = 16 ] && obs=true || obs=false; }
+[ -z "$obs" ] && { [ "$mode" != 8 ] && obs=true || obs=false; }
 clamav=${BAMBOO_CLAMAV:-$(env_value BAMBOO_CLAMAV)}
-[ -z "$clamav" ] && { [ "$mode" = 16 ] && clamav=true || clamav=false; }
+[ -z "$clamav" ] && { [ "$mode" != 8 ] && clamav=true || clamav=false; }
 if [ "$obs" = true ]; then
     add_profile observability
     echo 'export OTEL_EXPORTER_OTLP_ENDPOINT="${OTEL_EXPORTER_OTLP_ENDPOINT:-http://otel-collector:4318}"'

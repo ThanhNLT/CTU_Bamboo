@@ -265,6 +265,11 @@ def build(version: str = VERSION):
             vname = "tmpfs-" + (re.sub(r"[^a-z0-9]+", "-", target.lower()).strip("-") or "tmp")
             pod_volumes.append({"name": vname, "emptyDir": {"medium": "Memory"}})
             mounts.append({"name": vname, "mountPath": target})
+        if svc.get("shm_size"):
+            # Như shm_size của compose: /dev/shm mặc định của Pod cũng chỉ 64 MB.
+            size = _memory(svc["shm_size"])
+            pod_volumes.append({"name": "dshm", "emptyDir": {"medium": "Memory", "sizeLimit": size}})
+            mounts.append({"name": "dshm", "mountPath": "/dev/shm"})
         for cfg in svc.get("configs") or []:
             cm = f"{cfg['source']}"[:63].strip("-")
             pod_volumes.append({"name": cm, "configMap": {"name": cm}})

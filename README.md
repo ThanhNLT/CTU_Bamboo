@@ -177,7 +177,7 @@ Mức: **Có** = đã hiện thực, có kiểm thử; **Một phần** = có nh
 | Quy trình | Flowable REST 8; diagram-js, bpmn-moddle (lớp BPMN tự viết) | Apache-2.0; MIT | Luồng duyệt BPMN, thiết kế quy trình trên giao diện, chạy thử sandbox, quy trình tự động (hẹn giờ, webhook, sự kiện) | Có |
 | Lưu trữ đối tượng | SeaweedFS 4 | Apache-2.0 | Tệp đính kèm, ổ đĩa, Lakehouse; bucket kiểm dịch, link có chữ ký | Có |
 | Két bí mật, ký số | OpenBao 2 | MPL-2.0 | Secret, AppRole riêng từng dịch vụ, mã hóa dữ liệu nhạy cảm, chữ ký Ed25519 cho biên nhận và bản neo | Có |
-| Quét tệp, CDR | Bộ quét nội bộ Bamboo, CDR (Pillow, pypdf); ClamAV 1.4 (bật ở mức RAM 16) | Apache-2.0, MIT-CMU, BSD-3-Clause; GPL-2.0-only | Kiểm cấu trúc, macro, mã chủ động, tệp nhúng, bom nén; dựng lại ảnh, Office, PDF bỏ nội dung chủ động; ClamAV quét theo mẫu virus | Có |
+| Quét tệp, CDR | Bộ quét nội bộ Bamboo, CDR (Pillow, pypdf); ClamAV 1.4 (bật từ mức RAM 16) | Apache-2.0, MIT-CMU, BSD-3-Clause; GPL-2.0-only | Kiểm cấu trúc, macro, mã chủ động, tệp nhúng, bom nén; dựng lại ảnh, Office, PDF bỏ nội dung chủ động; ClamAV quét theo mẫu virus | Có |
 | Tìm kiếm | Meilisearch 1 Community, Apache Tika 4 | MIT, Apache-2.0 | Tìm toàn văn có dấu/không dấu trong chứng từ và nội dung tệp, lọc lại theo quyền; tìm ngữ nghĩa bằng vector | Có |
 | Sinh văn bản PDF | Gotenberg 8 (Chromium), Jinja2 | MIT, BSD-3-Clause | Phiếu đề nghị, quyết định nhân sự, báo cáo KPI; mã kiểm tra là mã băm nội dung | Có |
 | CDC, trục sự kiện | Debezium Server 3, Apache Kafka 4 (KRaft) | Apache-2.0 | Đẩy mọi thay đổi của CSDL vào Kafka, SCRAM + ACL | Có |
@@ -335,7 +335,7 @@ irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
 ```bash
 git clone https://github.com/ThanhNLT/CTU_Bamboo.git
 cd CTU_Bamboo
-make up        # đầy đủ gồm AI ở mọi mức RAM; máy 8 GB tự tiết kiệm RAM hơn (BAMBOO_RAM=8 hoặc 16 để chọn tay)
+make up        # đầy đủ gồm AI ở mọi mức RAM; tự chỉnh theo máy: 8 GB tiết kiệm RAM, từ 24 GB tăng bộ đệm CSDL, heap JVM (BAMBOO_RAM=8, 16 hoặc 32 để chọn tay)
 ```
 
 | Máy | Cài trước | Chạy |

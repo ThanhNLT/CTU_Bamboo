@@ -55,7 +55,43 @@ spec:
         - max_slot_wal_keep_size=1GB
         - -c
         - jit=off
+        - -c
+        - shared_buffers=$(_BAMBOO_PG_SHARED_BUFFERS)
+        - -c
+        - effective_cache_size=$(_BAMBOO_PG_EFFECTIVE_CACHE_SIZE)
+        - -c
+        - work_mem=$(_BAMBOO_PG_WORK_MEM)
+        - -c
+        - maintenance_work_mem=$(_BAMBOO_PG_MAINTENANCE_WORK_MEM)
+        - -c
+        - random_page_cost=1.1
+        - -c
+        - effective_io_concurrency=200
         env:
+        - name: _BAMBOO_PG_EFFECTIVE_CACHE_SIZE
+          valueFrom:
+            secretKeyRef:
+              name: bamboo-settings
+              key: PG_EFFECTIVE_CACHE_SIZE
+              optional: true
+        - name: _BAMBOO_PG_MAINTENANCE_WORK_MEM
+          valueFrom:
+            secretKeyRef:
+              name: bamboo-settings
+              key: PG_MAINTENANCE_WORK_MEM
+              optional: true
+        - name: _BAMBOO_PG_SHARED_BUFFERS
+          valueFrom:
+            secretKeyRef:
+              name: bamboo-settings
+              key: PG_SHARED_BUFFERS
+              optional: true
+        - name: _BAMBOO_PG_WORK_MEM
+          valueFrom:
+            secretKeyRef:
+              name: bamboo-settings
+              key: PG_WORK_MEM
+              optional: true
         - name: POSTGRES_PASSWORD
           valueFrom:
             secretKeyRef:
@@ -81,10 +117,16 @@ spec:
         - name: pgdata
           mountPath: /var/lib/postgresql/data
           readOnly: false
+        - name: dshm
+          mountPath: /dev/shm
       volumes:
       - name: pgdata
         persistentVolumeClaim:
           claimName: pgdata
+      - name: dshm
+        emptyDir:
+          medium: Memory
+          sizeLimit: 256Mi
 ---
 apiVersion: v1
 kind: Service

@@ -137,7 +137,7 @@ function Invoke-Bamboo {
     # --- 3. Cấu hình theo máy (.env) ------------------------------------------------------------------------------------
     # Như tools/ram_profile.sh của `make up`. Khối giữa hai dòng đánh dấu được viết lại mỗi lần cài; dòng người dùng tự
     # thêm ngoài khối được giữ và thắng giá trị tự chọn.
-    $ram = if ($mb -ge 12288) { 16 } else { 8 }
+    $ram = if ($mb -ge 24576) { 32 } elseif ($mb -ge 12288) { 16 } else { 8 }
     $reserve = [Math]::Max(1, [int][Math]::Floor($ncpu / 4))
     $cpus = [Math]::Max(0, $ncpu - $reserve)
     $envFile = Join-Path $Dir ".env"
@@ -171,10 +171,37 @@ function Invoke-Bamboo {
         Add-Var "KEYCLOAK_DB_POOL" "10"
         Add-Var "GATEWAY_WORKERS" "1"
         Add-Var "SLEEPER_IDLE_SECONDS" "120"
+        Add-Var "PG_SHARED_BUFFERS" "128MB"
+        Add-Var "PG_EFFECTIVE_CACHE_SIZE" "1GB"
+        Add-Var "PG_WORK_MEM" "4MB"
+        Add-Var "PG_MAINTENANCE_WORK_MEM" "64MB"
     } else {
         Add-Var "COMPOSE_PROFILES" "observability,scan"
         Add-Var "OTEL_EXPORTER_OTLP_ENDPOINT" "http://otel-collector:4318"
         Add-Var "CLAMAV_HOST" "clamav"
+        Add-Var "GATEWAY_WORKERS" ([Math]::Min(4, [Math]::Max(2, [int][Math]::Floor($ncpu / 2))))
+    }
+    if ($ram -eq 16) {
+        Add-Var "PG_SHARED_BUFFERS" "512MB"
+        Add-Var "PG_EFFECTIVE_CACHE_SIZE" "4GB"
+        Add-Var "PG_WORK_MEM" "16MB"
+        Add-Var "PG_MAINTENANCE_WORK_MEM" "256MB"
+    } elseif ($ram -eq 32) {
+        Add-Var "OLLAMA_MAX_LOADED_MODELS" "3"
+        Add-Var "AI_KEEP_ALIVE" "15m"
+        Add-Var "KEYCLOAK_HEAP" '"-Xms256m -Xmx1g"'
+        Add-Var "FLOWABLE_JAVA_OPTS" '"-Xms256m -Xmx1g"'
+        Add-Var "KAFKA_HEAP" '"-Xms256m -Xmx1g"'
+        Add-Var "DEBEZIUM_JAVA_OPTS" '"-Xms128m -Xmx768m"'
+        Add-Var "TIKA_JAVA_OPTS" '"-Xmx1g"'
+        Add-Var "MEILI_MAX_INDEXING_MEMORY" '"1 GiB"'
+        Add-Var "KEYCLOAK_DB_POOL" "30"
+        Add-Var "ACTIONS_DB_POOL" "20"
+        Add-Var "SLEEPER_IDLE_SECONDS" "900"
+        Add-Var "PG_SHARED_BUFFERS" "1GB"
+        Add-Var "PG_EFFECTIVE_CACHE_SIZE" "8GB"
+        Add-Var "PG_WORK_MEM" "32MB"
+        Add-Var "PG_MAINTENANCE_WORK_MEM" "512MB"
     }
     $lines = @("# >>> bamboo-install: tự sinh theo máy khi cài, viết lại mỗi lần cài; muốn đổi thì thêm dòng ngoài khối này") +
         $block + @("# <<< bamboo-install") + $user

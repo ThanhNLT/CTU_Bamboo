@@ -31,6 +31,7 @@ services:
       BAMBOO_ENV: ${BAMBOO_ENV:-development}
       MALLOC_ARENA_MAX: "2"
       HASURA_ENABLE_CONSOLE: ${HASURA_ENABLE_CONSOLE:-false}
+      ACTIONS_DB_POOL: ${ACTIONS_DB_POOL:-10}
       GRAFANA_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-grafana-dev}
       DATABASE_URL: postgresql://bamboo_actions:${ACTIONS_DB_PASSWORD:-actions-db-dev}@db:5432/bms
       ACTIONS_SECRET: ${ACTIONS_SECRET:-dev-actions-secret}

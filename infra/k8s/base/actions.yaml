@@ -76,6 +76,12 @@ spec:
               name: bamboo-settings
               key: KEYCLOAK_URL
               optional: true
+        - name: ACTIONS_DB_POOL
+          valueFrom:
+            secretKeyRef:
+              name: bamboo-settings
+              key: ACTIONS_DB_POOL
+              optional: true
         - name: ACTIONS_SECRET
           valueFrom:
             secretKeyRef:
