@@ -384,7 +384,9 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.pool = pool or ConnectionPool(settings.database_url, min_size=1, max_size=10, open=True)
+        app.state.pool = pool or ConnectionPool(
+            settings.database_url, min_size=1, max_size=settings.db_pool_max, open=True
+        )
         pii_guard.warm_up()
         if settings.obs_enabled:
             obs.install("actions", settings.database_url)

@@ -53,8 +53,17 @@ services:
       POSTGRES_DB: bms
       POSTGRES_USER: bms
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bms-dev}
+    # Bộ nhớ theo máy (tools/ram_profile.sh chọn theo RAM Docker thấy); mặc định hợp với máy 16 GB.
     command: ["postgres", "-c", "wal_level=logical", "-c", "max_wal_senders=10", "-c", "max_replication_slots=10",
-              "-c", "max_slot_wal_keep_size=1GB", "-c", "jit=off"]
+              "-c", "max_slot_wal_keep_size=1GB", "-c", "jit=off",
+              "-c", "shared_buffers=${PG_SHARED_BUFFERS:-512MB}",
+              "-c", "effective_cache_size=${PG_EFFECTIVE_CACHE_SIZE:-4GB}",
+              "-c", "work_mem=${PG_WORK_MEM:-16MB}",
+              "-c", "maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM:-256MB}",
+              "-c", "random_page_cost=1.1", "-c", "effective_io_concurrency=200"]
+    # Truy vấn song song dùng /dev/shm; 64 MB mặc định của Docker làm truy vấn lớn lỗi
+    # "could not resize shared memory segment".
+    shm_size: 256m
     ports:
       - "127.0.0.1:5432:5432"
     volumes:

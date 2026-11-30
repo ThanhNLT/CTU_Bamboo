@@ -188,7 +188,7 @@ mv "$tmp" "$DIR/compose.release.yml"
 # --- 3. Cấu hình theo máy (.env) ----------------------------------------------------------------------------------------
 # Như tools/ram_profile.sh của `make up`. Khối giữa hai dòng đánh dấu được viết lại mỗi lần cài; dòng người dùng tự thêm
 # ngoài khối được giữ và thắng giá trị tự chọn.
-if [ "$mb" -ge 12288 ]; then ram=16; else ram=8; fi
+if [ "$mb" -ge 24576 ]; then ram=32; elif [ "$mb" -ge 12288 ]; then ram=16; else ram=8; fi
 reserve=$((ncpu / 4))
 [ "$reserve" -lt 1 ] && reserve=1
 cpus=$((ncpu - reserve))
@@ -221,10 +221,40 @@ if [ "$ram" = 8 ]; then
     add KEYCLOAK_DB_POOL 10
     add GATEWAY_WORKERS 1
     add SLEEPER_IDLE_SECONDS 120
+    add PG_SHARED_BUFFERS 128MB
+    add PG_EFFECTIVE_CACHE_SIZE 1GB
+    add PG_WORK_MEM 4MB
+    add PG_MAINTENANCE_WORK_MEM 64MB
 else
     add COMPOSE_PROFILES observability,scan
     add OTEL_EXPORTER_OTLP_ENDPOINT http://otel-collector:4318
     add CLAMAV_HOST clamav
+    gw=$((ncpu / 2))
+    [ "$gw" -lt 2 ] && gw=2
+    [ "$gw" -gt 4 ] && gw=4
+    add GATEWAY_WORKERS "$gw"
+fi
+if [ "$ram" = 16 ]; then
+    add PG_SHARED_BUFFERS 512MB
+    add PG_EFFECTIVE_CACHE_SIZE 4GB
+    add PG_WORK_MEM 16MB
+    add PG_MAINTENANCE_WORK_MEM 256MB
+elif [ "$ram" = 32 ]; then
+    add OLLAMA_MAX_LOADED_MODELS 3
+    add AI_KEEP_ALIVE 15m
+    add KEYCLOAK_HEAP "\"-Xms256m -Xmx1g\""
+    add FLOWABLE_JAVA_OPTS "\"-Xms256m -Xmx1g\""
+    add KAFKA_HEAP "\"-Xms256m -Xmx1g\""
+    add DEBEZIUM_JAVA_OPTS "\"-Xms128m -Xmx768m\""
+    add TIKA_JAVA_OPTS "\"-Xmx1g\""
+    add MEILI_MAX_INDEXING_MEMORY "\"1 GiB\""
+    add KEYCLOAK_DB_POOL 30
+    add ACTIONS_DB_POOL 20
+    add SLEEPER_IDLE_SECONDS 900
+    add PG_SHARED_BUFFERS 1GB
+    add PG_EFFECTIVE_CACHE_SIZE 8GB
+    add PG_WORK_MEM 32MB
+    add PG_MAINTENANCE_WORK_MEM 512MB
 fi
 {
     echo "# >>> bamboo-install: tự sinh theo máy khi cài, viết lại mỗi lần cài; muốn đổi thì thêm dòng ngoài khối này"

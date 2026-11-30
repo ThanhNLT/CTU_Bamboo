@@ -25,6 +25,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ## [Chưa phát hành]
 
+### Hiệu năng
+
+- **Tận dụng tài nguyên theo máy:** `make up` và trình cài một lệnh có thêm mức RAM 32 (Docker thấy từ 24 GB): heap Keycloak, Flowable, Kafka, Tika 1 GB, Debezium 768 MB, Meilisearch lập chỉ mục với 1 GiB, giữ tới 3 mô hình AI, nhiều kết nối CSDL hơn (Keycloak 30, `actions` 20, biến mới `ACTIONS_DB_POOL`), dịch vụ dùng thưa ngủ sau 15 phút thay vì 5. PostgreSQL không còn dùng mặc định của image (`shared_buffers` 128 MB): `shared_buffers`, `effective_cache_size`, `work_mem`, `maintenance_work_mem` theo mức RAM (8: 128MB/1GB/4MB/64MB, 16: 512MB/4GB/16MB/256MB, 32: 1GB/8GB/32MB/512MB; đổi bằng `PG_SHARED_BUFFERS`… trong `.env`), `random_page_cost`, `effective_io_concurrency` cho SSD, `/dev/shm` 256 MB để truy vấn song song không lỗi `could not resize shared memory segment` (k8s: `emptyDir` bộ nhớ). Số worker của cổng API theo số lõi Docker có (nửa số lõi, từ 2 đến 4; mức RAM 8 giữ 1).
+
 ### Sửa lỗi
 
 - **Không phát hành được compose dạng OCI (`oci://ghcr.io/thanhnlt/bamboo:<phiên bản>`):** `docker compose publish` đọc tệp mà không thay biến nên từ chối `cpus: ${BAMBOO_CPU_LIMIT:-0}` và cổng viết dạng chuỗi có biến. `tools/release/compose_release.py` viết cổng ở dạng đầy đủ và sinh thêm `compose.oci.yml` (bỏ giới hạn CPU, mặc định vốn không giới hạn) để đóng gói OCI; `compose.release.yml` ở GitHub Release và trình cài giữ nguyên `BAMBOO_CPU_LIMIT`. Workflow `Images` chạy thử `publish --dry-run` trên mọi pull request.

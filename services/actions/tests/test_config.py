@@ -58,3 +58,13 @@ def test_production_bat_buoc_tat_hasura_console(value):
         env["HASURA_ENABLE_CONSOLE"] = value
     expected = ["HASURA_ENABLE_CONSOLE"] if value in ("true", "1") else []
     assert config.production_problems(env) == expected
+
+
+@pytest.mark.parametrize(("value", "expected"), [(None, 10), ("20", 20), ("1", 2)])
+def test_so_ket_noi_csdl_theo_actions_db_pool(monkeypatch, value, expected):
+    # tools/ram_profile.sh tăng ACTIONS_DB_POOL ở máy nhiều RAM; dưới 2 kết nối thì Action chạy song song chờ nhau.
+    if value is None:
+        monkeypatch.delenv("ACTIONS_DB_POOL", raising=False)
+    else:
+        monkeypatch.setenv("ACTIONS_DB_POOL", value)
+    assert config._from_env().db_pool_max == expected
