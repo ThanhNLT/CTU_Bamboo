@@ -86,12 +86,12 @@ kc=$(code -H "Cookie: $KC_COOKIE" "$GW/realms/bms/protocol/openid-connect/auth?c
 check "WAF không chặn cookie phiên Keycloak" "$([[ $kc == 200 || $kc == 302 ]] && echo qua || echo "$kc")" "qua"
 check "WAF vẫn kiểm cookie khác" "$(code -H 'Cookie: q=<script>alert(1)</script>' "$GW/")" "403"
 
-limited=0
-for _ in $(seq 1 70); do
-    c=$(code -X POST -d grant_type=password -d client_id=bms-e2e -d username=x -d password=x \
-        "$GW/realms/bms/protocol/openid-connect/token")
-    [[ "$c" == 429 ]] && limited=1 && break
-done
+# Ngưỡng 60 lần/60 giây: gửi song song, vì Keycloak trên CI có lúc mất khoảng 1 giây cho mỗi lần sai mật khẩu, gửi
+# tuần tự thì cửa sổ 60 giây trôi qua trước khi chạm ngưỡng và kiểm thử hỏng ngẫu nhiên.
+login_codes=$(seq 1 80 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' --max-time 30 -X POST \
+    -d grant_type=password -d client_id=bms-e2e -d username=x -d password=x \
+    "$GW/realms/bms/protocol/openid-connect/token")
+limited=$(grep -c '^429$' <<< "$login_codes" | awk '{print ($1 > 0)}')
 check "giới hạn tần suất đăng nhập" "$limited" "1"
 
 echo "$pass đạt, $fail không đạt"

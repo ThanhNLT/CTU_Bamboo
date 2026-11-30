@@ -61,6 +61,7 @@ const AssistantPicker = ({
   }, [open]);
 
   const show = () => {
+    if (!assistants.length) return;
     setActive(
       Math.max(
         0,
@@ -76,6 +77,7 @@ const AssistantPicker = ({
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
+    if (!assistants.length) return;
     if (!open) {
       if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) {
         e.preventDefault();
