@@ -25,6 +25,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ## [Chưa phát hành]
 
+### Sửa lỗi
+
+- **Không phát hành được compose dạng OCI (`oci://ghcr.io/thanhnlt/bamboo:<phiên bản>`):** `docker compose publish` đọc tệp mà không thay biến nên từ chối `cpus: ${BAMBOO_CPU_LIMIT:-0}` và cổng viết dạng chuỗi có biến. `tools/release/compose_release.py` viết cổng ở dạng đầy đủ và sinh thêm `compose.oci.yml` (bỏ giới hạn CPU, mặc định vốn không giới hạn) để đóng gói OCI; `compose.release.yml` ở GitHub Release và trình cài giữ nguyên `BAMBOO_CPU_LIMIT`. Workflow `Images` chạy thử `publish --dry-run` trên mọi pull request.
+
 ## [1.0.0] - 2026-11-29
 
 Bản ổn định đầu tiên. Từ bản này, phiên bản tuân theo Semantic Versioning: thay đổi phá vỡ API GraphQL, `/api/v1`, `/ext-api/v1` hay cấu hình triển khai chỉ có ở bản chính tiếp theo.

@@ -72,6 +72,8 @@ def build(version: str) -> dict:
                 lambda _: "${BAMBOO_IMAGE_PREFIX:-%s}" % os.environ["BAMBOO_IMAGE_PREFIX"],
                 svc["image"],
             )
+        if "ports" in svc:
+            svc["ports"] = [long_port(p) for p in svc["ports"]]
         inline_binds(name, svc, configs)
         for dep in list(svc.get("depends_on", {})):
             if "test" in spec["services"].get(dep, {}).get("profiles", []):
@@ -82,6 +84,38 @@ def build(version: str) -> dict:
     if configs:
         out["configs"] = configs
     return out
+
+
+def long_port(port):
+    """Cổng viết dạng chuỗi (còn biến, `config` không chuyển được) thành dạng đầy đủ: `docker compose publish` đọc
+    tệp mà không thay biến và từ chối dạng chuỗi (ví dụ `${MQTT_BIND:-127.0.0.1}:8883:8883`,
+    `127.0.0.1:${GATEWAY_PORT:-8000}:9080`)."""
+    if not isinstance(port, str):
+        return port
+    spec, _, proto = port.partition("/")
+    # Tách theo `:` nằm ngoài `${...}` (giá trị mặc định của biến cũng có `:`).
+    parts, cur, depth = [], "", 0
+    for ch in spec:
+        depth += (ch == "{") - (ch == "}")
+        if ch == ":" and depth == 0:
+            parts.append(cur)
+            cur = ""
+        else:
+            cur += ch
+    parts.append(cur)
+    out = {"target": int(parts[-1]), "protocol": proto or "tcp", "mode": "ingress"}
+    if len(parts) >= 2:
+        out["published"] = parts[-2]
+    if len(parts) == 3:
+        out["host_ip"] = parts[0]
+    return out
+
+
+def oci(text: str) -> str:
+    """Bản để `docker compose publish` lên OCI: publish đọc tệp không thay biến nên từ chối trường số mang biến
+    (`cpus: ${BAMBOO_CPU_LIMIT:-0}`). Bỏ dòng đó: mặc định 0 là không giới hạn, chạy như bản đầy đủ; muốn giới hạn CPU
+    thì dùng compose.release.yml ở GitHub Release hoặc trình cài."""
+    return "".join(x for x in text.splitlines(keepends=True) if x.strip() != "cpus: ${BAMBOO_CPU_LIMIT:-0}")
 
 
 def inline_binds(name: str, svc: dict, configs: dict) -> None:
@@ -122,6 +156,10 @@ def main() -> None:
     body = yaml.safe_dump(build(version), allow_unicode=True, sort_keys=False, width=120)
     out.write_text(header + body, encoding="utf-8")
     print(f"đã ghi {out}")
+    oci_name = out.name.replace(".release.", ".oci.") if ".release." in out.name else out.stem + ".oci" + out.suffix
+    oci_out = out.with_name(oci_name)
+    oci_out.write_text(oci(header + body), encoding="utf-8")
+    print(f"đã ghi {oci_out}")
 
 
 if __name__ == "__main__":
