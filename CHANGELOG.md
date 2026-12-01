@@ -31,6 +31,7 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ### Sửa lỗi
 
+- **Phả hệ dữ liệu không tự thu thập theo lịch:** `flow-sync` thu thập phả hệ mỗi `LINEAGE_AUTO_MINUTES` phút (mặc định 15, ADR #77) trên kết nối trả dòng dạng dict, còn hàm lấy danh sách bảng của publication `bms_cdc` đọc dòng theo chỉ số nên lần nào cũng hỏng (nhật ký `thu thập phả hệ tự động lỗi: 0`): không có lần chạy `lineage.auto` nào được ghi, đồ thị `auto` và kiểm tra replication slot chỉ được làm mới khi có người bấm thu thập. Hàm này nay đọc bằng cursor riêng trả dòng dạng tuple.
 - **Không phát hành được compose dạng OCI (`oci://ghcr.io/thanhnlt/bamboo:<phiên bản>`):** `docker compose publish` đọc tệp mà không thay biến nên từ chối `cpus: ${BAMBOO_CPU_LIMIT:-0}` và cổng viết dạng chuỗi có biến. `tools/release/compose_release.py` viết cổng ở dạng đầy đủ và sinh thêm `compose.oci.yml` (bỏ giới hạn CPU, mặc định vốn không giới hạn) để đóng gói OCI; `compose.release.yml` ở GitHub Release và trình cài giữ nguyên `BAMBOO_CPU_LIMIT`. Workflow `Images` chạy thử `publish --dry-run` trên mọi pull request.
 
 ## [1.0.0] - 2026-11-29
