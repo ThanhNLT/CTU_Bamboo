@@ -361,9 +361,10 @@ spec:
         readinessProbe:
           exec:
             command:
-            - python
+            - bash
             - -c
-            - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)
+            - "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /healthz HTTP/1.0\r\n\r\n' >&3 && head -n1 <&3 | grep -q ' 200\
+              \ '"
           periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3

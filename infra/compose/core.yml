@@ -23,6 +23,12 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# JVM trả RAM khi nhàn rỗi: sau 60 giây không thu gom rác, G1 chạy một chu kỳ rồi co heap đã cấp về mức còn tối đa
+# 30% trống; bản -trim còn trả bộ nhớ native đã giải phóng mỗi phút (chỉ image glibc, image Alpine/musl không hỗ trợ).
+# Không đổi -Xmx nên lúc tải cao vẫn dùng đủ heap. Đặt qua JDK_JAVA_OPTIONS để không lẫn với biến heap người dùng đặt.
+x-jvm-idle: &jvm-idle "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30"
+x-jvm-idle-trim: &jvm-idle-trim "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:TrimNativeHeapInterval=60000"
+
 x-db-env: &db-env
   PGHOST: db
   PGUSER: bms
@@ -145,6 +151,7 @@ services:
       KC_HEALTH_ENABLED: "true"
       KC_METRICS_ENABLED: "true"
       JAVA_OPTS_KC_HEAP: ${KEYCLOAK_HEAP:--Xms64m -Xmx512m}
+      JDK_JAVA_OPTIONS: *jvm-idle-trim
       MALLOC_ARENA_MAX: "2"
       KC_DB_POOL_MAX_SIZE: ${KEYCLOAK_DB_POOL:-20}
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-kcadmin}
@@ -177,6 +184,7 @@ services:
       FLOWABLE_REST_APP_ADMIN_USER_ID: ${FLOWABLE_ADMIN:-rest-admin}
       FLOWABLE_REST_APP_ADMIN_PASSWORD: ${FLOWABLE_ADMIN_PASSWORD:-test}
       JAVA_OPTS: ${FLOWABLE_JAVA_OPTS:--Xms64m -Xmx512m}
+      JDK_JAVA_OPTIONS: *jvm-idle
       MALLOC_ARENA_MAX: "2"
     ports:
       - "127.0.0.1:8082:8080"
@@ -307,11 +315,15 @@ services:
       - "127.0.0.1:9333:9333"
       - "127.0.0.1:8888:8888"
     restart: unless-stopped
+    # s3.json chỉ do openbao-init ghi, trước khi SeaweedFS chạy; lúc khởi động kiểm mỗi giây, sau đó 30 giây một lần
+    # (trước đây 3 giây một lần suốt đời container).
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && nc -z 127.0.0.1 8333 && { [ ! /etc/bms/s3.json -nt /tmp/s3.json.loaded ] || { touch /tmp/s3.json.loaded && kill -HUP 1; }; }"]
-      interval: 3s
+      interval: 30s
       timeout: 3s
-      retries: 40
+      retries: 3
+      start_period: 120s
+      start_interval: 1s
 
   mailpit:
     logging: *logging
@@ -376,8 +388,9 @@ services:
     ports:
       - "127.0.0.1:8090:8000"
     restart: unless-stopped
+    # bash /dev/tcp thay python -c: mỗi lần kiểm tốn khoảng 2 ms CPU thay vì 170 ms khởi động trình thông dịch.
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8000 && printf 'GET /healthz HTTP/1.0\r\n\r\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
       interval: 30s
       timeout: 3s
       retries: 3

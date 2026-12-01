@@ -644,9 +644,25 @@ def _poll_ai() -> bool:
     return True
 
 
+def actions_in_use(conn: psycopg.Connection) -> set[str]:
+    """Loại hành động tự động có thể có việc chờ trong Flowable: của quy trình đang bật, hoặc của quy trình đã tắt mà
+    còn lần chạy dở (việc của chúng vẫn phải nhận để báo lỗi). Không có thì không hỏi Flowable: trước đây mỗi vòng 2 giây
+    gọi REST nhận việc cho đủ mọi loại hành động, kể cả khi chưa có quy trình tự động nào."""
+    rows = conn.execute(
+        """SELECT DISTINCT e.value ->> 'action' AS action
+           FROM wf.process_automation p
+           CROSS JOIN LATERAL jsonb_each(CASE WHEN jsonb_typeof(p.actions) = 'object' THEN p.actions
+                                              ELSE '{}'::jsonb END) e
+           WHERE p.status = 'ACTIVE'
+              OR EXISTS (SELECT FROM wf.automation_run r WHERE r.automation_id = p.id AND r.status = 'RUNNING')"""
+    ).fetchall()
+    conn.commit()
+    return {r["action"] for r in rows if r["action"] in AUTOMATION_ACTIONS}
+
+
 def handle_jobs(conn: psycopg.Connection, flowable: FlowableClient, settings: config.Settings | None = None) -> int:
     done = 0
-    for action in sorted(AUTOMATION_ACTIONS):
+    for action in sorted(actions_in_use(conn)):
         if action == "ai" and not _poll_ai():
             continue
         lock = AI_LOCK if action == "ai" else LOCK

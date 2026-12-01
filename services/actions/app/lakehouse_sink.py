@@ -38,6 +38,9 @@ EXPIRE_SECONDS = 3600.0
 # Vòng đời dữ liệu (migration 069): yêu cầu xóa xử lý mỗi 2 phút, thời hạn lưu áp dụng mỗi 6 giờ.
 ERASURE_SECONDS = 120.0
 RETENTION_SECONDS = 6 * 3600.0
+# Kafka giữ yêu cầu đọc tới khi có dữ liệu (trả ngay khi có) hoặc hết thời gian này. Mặc định 500 ms làm consumer hỏi
+# lại toàn bộ partition hai lần mỗi giây khi nhàn rỗi; dữ liệu vẫn chỉ ghi xuống Iceberg mỗi FLUSH_SECONDS.
+FETCH_MAX_WAIT_MS = 5000
 
 
 def table_name(topic: str) -> str:
@@ -313,6 +316,7 @@ class Sink:
             group_id=None,
             auto_offset_reset="earliest",
             max_poll_records=MAX_BATCH,
+            fetch_max_wait_ms=FETCH_MAX_WAIT_MS,
             consumer_timeout_ms=1000,
         )
         self.tables: dict[str, object] = {}

@@ -59,14 +59,17 @@ ifneq ($(MTLS_COMPOSE_FILE),)
 export COMPOSE_FILE := $(MTLS_COMPOSE_FILE)
 endif
 
+# Sau khi dựng, dừng dịch vụ của nhóm (profile) đã tắt, như Prometheus, Grafana, ClamAV khi chuyển xuống mức RAM 8:
+# docker compose up không đụng tới chúng.
 up:
 	native="$$(tools/mac/ai.sh up)" && eval "$$native" && profile="$$(tools/ram_profile.sh)" && eval "$$profile" \
-		&& docker compose up -d --build --remove-orphans
+		&& docker compose up -d --build --remove-orphans && tools/compose_inactive.sh stop
 	@tools/gitops/schedule.sh auto
 
 up-gpu: up
 
 down:
+	@tools/compose_inactive.sh remove
 	docker compose down
 	@tools/mac/ai.sh down
 
@@ -76,10 +79,12 @@ migrate:
 test-db:
 	docker compose run --rm --build --entrypoint /repo/tools/db/test.sh migrate $(T)
 
+# hasura-test (khoảng 350 MB) chỉ cần lúc chạy kiểm thử: gỡ khi xong, kể cả khi kiểm thử hỏng.
 test-actions:
 	docker compose --profile test up -d --build --force-recreate hasura-test flowable bootstrap
 	@docker rm bamboo-actions-test > /dev/null 2>&1 || true
-	docker compose --profile test run --rm --build --name bamboo-actions-test actions-test $(T)
+	status=0; docker compose --profile test run --rm --build --name bamboo-actions-test actions-test $(T) || status=$$?; \
+		docker compose --profile test rm -sf hasura-test > /dev/null 2>&1; exit $$status
 
 test-seed:
 	docker compose run --rm --build -u 0 -v ./:/repo -e TEST_DATABASE_URL=postgresql://bms:$${POSTGRES_PASSWORD:-bms-dev}@db:5432/bms_seed_test \
@@ -111,12 +116,13 @@ realm:
 psql:
 	docker compose exec db psql -U bms -d bms
 
-# Manifest Kubernetes (infra/k8s, ADR #95) sinh lại từ cấu hình compose sau khi sửa infra/compose.
+# Manifest Kubernetes (infra/k8s, ADR #95) sinh lại từ cấu hình compose sau khi sửa infra/compose. Hai lệnh sinh tệp
+# dưới đây bỏ COMPOSE_FILE mà Makefile đặt trên Mac có AI chạy trên máy (mac.yml), nếu không chúng sinh theo cấu hình Mac.
 k8s-manifests:
-	$(UV) run --no-project --with pyyaml python tools/k8s/generate.py
+	env -u COMPOSE_FILE $(UV) run --no-project --with pyyaml python tools/k8s/generate.py
 
 release-compose:
-	$(UV) run --quiet --no-project --with pyyaml python tools/release/compose_release.py \
+	env -u COMPOSE_FILE $(UV) run --quiet --no-project --with pyyaml python tools/release/compose_release.py \
 		$(if $(filter command% environment%,$(origin VERSION)),$(VERSION),dev)
 
 gitops-enable:

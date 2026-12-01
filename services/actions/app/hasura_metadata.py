@@ -379,6 +379,8 @@ def _action(
     return {
         "name": name,
         "definition": {
+            # Đồng bộ: compose tắt vòng hỏi action bất đồng bộ của Hasura (HASURA_GRAPHQL_ASYNC_ACTIONS_FETCH_INTERVAL=0,
+            # infra/compose/base.yml); cần action bất đồng bộ thì bỏ dòng đó trước.
             "kind": "synchronous",
             "type": kind,
             "handler": f"{{{{ACTIONS_URL}}}}/actions/{name}",

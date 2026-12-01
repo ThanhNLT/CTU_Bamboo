@@ -76,6 +76,8 @@ spec:
           value: 'false'
         - name: JAVA_OPTS
           value: $(_BAMBOO_FLOWABLE_JAVA_OPTS)
+        - name: JDK_JAVA_OPTIONS
+          value: -XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30
         - name: MALLOC_ARENA_MAX
           value: '2'
         - name: SPRING_DATASOURCE_PASSWORD
