@@ -86,13 +86,17 @@ kc=$(code -H "Cookie: $KC_COOKIE" "$GW/realms/bms/protocol/openid-connect/auth?c
 check "WAF không chặn cookie phiên Keycloak" "$([[ $kc == 200 || $kc == 302 ]] && echo qua || echo "$kc")" "qua"
 check "WAF vẫn kiểm cookie khác" "$(code -H 'Cookie: q=<script>alert(1)</script>' "$GW/")" "403"
 
-# Ngưỡng 60 lần/60 giây: gửi song song, vì Keycloak trên CI có lúc mất khoảng 1 giây cho mỗi lần sai mật khẩu, gửi
-# tuần tự thì cửa sổ 60 giây trôi qua trước khi chạm ngưỡng và kiểm thử hỏng ngẫu nhiên.
+# Ngưỡng 60 lần/60 giây theo IP, cửa sổ trượt (route keycloak-login). Gửi song song cho xong trong vài giây
+# (Keycloak trên CI có lúc mất khoảng 1 giây cho mỗi lần sai mật khẩu): khi đó 80 lần luôn gặp 429, kể cả khi đợt gửi
+# rơi vào ranh giới hai phút hay ngay sau các lần đăng nhập của Playwright cùng IP. Khi hỏng, in thời gian gửi và các
+# mã trạng thái nhận được.
+login_start=$SECONDS
 login_codes=$(seq 1 80 | xargs -P 20 -I{} curl -s -o /dev/null -w '%{http_code}\n' --max-time 30 -X POST \
     -d grant_type=password -d client_id=bms-e2e -d username=x -d password=x \
     "$GW/realms/bms/protocol/openid-connect/token")
-limited=$(grep -c '^429$' <<< "$login_codes" | awk '{print ($1 > 0)}')
-check "giới hạn tần suất đăng nhập" "$limited" "1"
+login_seen="$((SECONDS - login_start)) giây, $(sort <<< "$login_codes" | uniq -c |
+    awk '{printf "%s%d lần %s", sep, $1, $2; sep = ", "}')"
+check "giới hạn tần suất đăng nhập" "$(grep -qx 429 <<< "$login_codes" && echo 'có 429' || echo "$login_seen")" "có 429"
 
 echo "$pass đạt, $fail không đạt"
 [[ $fail -eq 0 ]]
