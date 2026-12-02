@@ -25,6 +25,7 @@ vào. Truy vấn chạy bằng tài khoản Trino của chính tenant nên luậ
 
 import datetime as dt
 import re
+import threading
 
 import psycopg
 
@@ -153,8 +154,17 @@ def compile_query(args: dict) -> tuple[str, list[str], dict]:
     return sql, columns, {"source": source, "measure": metrics[0], "label": label, "unit": unit, "measures": measures}
 
 
+def _wake(client, tenant: str) -> None:
+    try:
+        lakehouse_query._query(client, tenant, "SELECT 1")
+    except ActionError:
+        pass  # chỉ để đánh thức; lỗi thật sẽ báo ở truy vấn của người dùng
+
+
 def semantic_catalog(conn: psycopg.Connection, session: dict, _args: dict, ctx: Context) -> dict:
-    lakehouse_query._require(conn, session, ctx)
+    tenant, client = lakehouse_query._require(conn, session, ctx)
+    # Trino ngủ khi nhàn rỗi và mất khoảng 20 giây để dậy: đánh thức ngay khi trang BI mở, trong lúc người dùng chọn chỉ số
+    threading.Thread(target=_wake, args=(client, tenant), daemon=True, name="trino-wake").start()
     return {
         "sources": [
             {

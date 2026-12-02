@@ -185,8 +185,10 @@ def judge(case: dict, r: dict) -> list[str]:
         problems.append(f"thiếu từ khóa {missing}")
     if case.get("any_of") and not any(fold(k) in text for k in case["any_of"]):
         problems.append(f"không có từ nào trong {case['any_of']}")
-    if case.get("cite") and fold(case["cite"]) not in fold(r["cites"]):
-        problems.append(f"không trích dẫn '{case['cite']}' (nguồn: {r['cites'] or 'không có'})")
+    cite = case.get("cite")
+    cites = [cite] if isinstance(cite, str) else cite or []
+    if cites and not any(fold(c) in fold(r["cites"]) for c in cites):
+        problems.append(f"không trích dẫn {' hay '.join(repr(c) for c in cites)} (nguồn: {r['cites'] or 'không có'})")
     return problems
 
 

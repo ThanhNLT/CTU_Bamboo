@@ -17,6 +17,8 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import threading
+
 import pytest
 
 from app import lakehouse_query, semantic
@@ -86,6 +88,10 @@ def test_truy_van_chay_bang_tai_khoan_tenant(monkeypatch):
     assert client.sql[0][1] == {"as_user": "t_11111111-1111-1111-1111-111111111111", "schema": "silver"}
     catalog = semantic.semantic_catalog(None, {}, {}, None)
     assert {s["name"] for s in catalog["sources"]} == set(semantic.SOURCES)
+    for t in threading.enumerate():
+        if t.name == "trino-wake":
+            t.join(5)
+    assert client.sql[-1][0] == "SELECT 1"  # mở danh mục là đánh thức Trino
 
 
 def test_nhieu_chi_so_cung_nguon_cho_bieu_do():

@@ -394,7 +394,8 @@ def create_app(
         if pool is None:
             app.state.pool.close()
 
-    app = FastAPI(title="Bamboo actions", lifespan=lifespan)
+    # telemetry.setup_tracing lo truy vết; FastAPI tự cấu hình sẽ gửi cả metrics qua OTLP mà Collector không nhận (404)
+    app = FastAPI(title="Bamboo actions", lifespan=lifespan, telemetry={"auto_configure": False})
     telemetry.register_queue_collector(lambda: app.state.pool)
     memberships = auth.MembershipCache()
     app.state.verifier, app.state.memberships = verifier, memberships
