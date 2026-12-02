@@ -20,6 +20,8 @@
 """Phả hệ dữ liệu thu tự động (ADR #64): đồ thị dựng từ publication CDC, Lakehouse, lớp ngữ nghĩa."""
 
 import psycopg
+import pytest
+from psycopg.rows import dict_row, tuple_row
 
 from app import lineage_sync, semantic
 from app.common import Context
@@ -69,8 +71,10 @@ def test_thu_thap_ghi_do_thi_auto_giu_do_thi_mau(conn):
     conn.execute("DELETE FROM meta.lineage_node WHERE id = 'demo-x'")
 
 
-def test_thu_thap_tu_dong_theo_lich_khong_can_trino(conn):
-    with psycopg.connect(TEST_APP_DB_URL) as c, c.transaction():
+# flow-sync truyền vào kết nối dict_row (flow_sync.run_forever): auto_collect phải chạy được với cả hai kiểu dòng.
+@pytest.mark.parametrize("row_factory", [tuple_row, dict_row], ids=["tuple_row", "dict_row"])
+def test_thu_thap_tu_dong_theo_lich_khong_can_trino(conn, row_factory):
+    with psycopg.connect(TEST_APP_DB_URL, row_factory=row_factory) as c, c.transaction():
         out = lineage_sync.auto_collect(c)
     assert out["nodes"] > 10 and out["checks"] >= 1
     run = conn.execute(

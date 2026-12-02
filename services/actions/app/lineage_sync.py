@@ -40,7 +40,7 @@ import time
 
 import psycopg
 from psycopg import sql
-from psycopg.rows import dict_row
+from psycopg.rows import dict_row, tuple_row
 
 from . import lakehouse_query, lakehouse_sink, semantic
 from .common import ActionError, Context
@@ -146,10 +146,11 @@ def build_graph(published: set[str]) -> tuple[list[dict], list[dict]]:
 
 
 def published_tables(conn: psycopg.Connection) -> set[str]:
-    return {
-        f"{r[0]}.{r[1]}"
-        for r in conn.execute("SELECT schemaname, tablename FROM pg_publication_tables WHERE pubname = 'bms_cdc'")
-    }
+    """Bảng đang phát CDC (publication `bms_cdc`); cursor tuple riêng vì flow-sync truyền kết nối `dict_row`."""
+    rows = conn.cursor(row_factory=tuple_row).execute(
+        "SELECT schemaname, tablename FROM pg_publication_tables WHERE pubname = 'bms_cdc'"
+    )
+    return {f"{schema}.{table}" for schema, table in rows}
 
 
 def save_graph(conn: psycopg.Connection, nodes: list[dict], edges: list[dict]) -> None:
