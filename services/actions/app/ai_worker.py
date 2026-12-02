@@ -655,7 +655,10 @@ def step(conn: psycopg.Connection, meili: search.Meili, ai: Ollama, settings: co
     return files is not None and ocr.run_once(conn, gpu, files) is not None
 
 
-def run_forever(settings: config.Settings, idle_seconds: float = 5.0) -> None:
+def run_forever(settings: config.Settings, idle_seconds: float = 5.0, wake_seconds: float = 30.0) -> None:
+    """`idle_seconds`: chờ đầu tiên khi lỗi (tăng dần tới 60 giây). `wake_seconds`: thức dậy kiểm hàng đợi khi không có
+    NOTIFY. Lượt hỏi, lần tự hành động của tác tử và việc OCR mới đều NOTIFY `ai_question` nên được làm ngay; vòng định
+    kỳ chỉ để nhặt việc thử lại đến hạn và lượt hỏi bị gián đoạn, không cần mỗi 5 giây."""
     ai = Ollama(settings.ollama_url)
     ocr_client = ocr.OcrClient(settings.ocr_url) if settings.ocr_url else None
     gpu = Gpu(ai, ocr_client, settings.ai_cpu_models, sleeper_awake(settings.sleeper_url))
@@ -710,7 +713,7 @@ def run_forever(settings: config.Settings, idle_seconds: float = 5.0) -> None:
             time.sleep(backoff)
             backoff = min(backoff * 2, 60.0)
             continue
-        for _ in listen.notifies(timeout=idle_seconds, stop_after=1):
+        for _ in listen.notifies(timeout=wake_seconds, stop_after=1):
             pass
 
 

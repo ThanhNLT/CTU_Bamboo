@@ -74,6 +74,8 @@ spec:
               name: bamboo-settings
               key: HASURA_GRAPHQL_ADMIN_SECRET
               optional: true
+        - name: HASURA_GRAPHQL_ASYNC_ACTIONS_FETCH_INTERVAL
+          value: '0'
         - name: HASURA_GRAPHQL_AUTH_HOOK_MODE
           value: GET
         - name: HASURA_GRAPHQL_CORS_DOMAIN
@@ -82,6 +84,8 @@ spec:
           value: startup, http-log, webhook-log
         - name: HASURA_GRAPHQL_ENABLE_CONSOLE
           value: $(_BAMBOO_HASURA_ENABLE_CONSOLE)
+        - name: HASURA_GRAPHQL_SCHEMA_SYNC_POLL_INTERVAL
+          value: '10000'
         - name: ACTIONS_URL
           value: http://actions:8000
         - name: BMS_DATABASE_URL

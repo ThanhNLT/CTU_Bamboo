@@ -77,7 +77,7 @@ spec:
             - -c
             - wget -q -O /dev/null http://127.0.0.1:9333/cluster/status && nc -z 127.0.0.1 8333 && { [ ! /etc/bms/s3.json
               -nt /tmp/s3.json.loaded ] || { touch /tmp/s3.json.loaded && kill -HUP 1; }; }
-          periodSeconds: 3
+          periodSeconds: 10
           timeoutSeconds: 3
           failureThreshold: 3
         volumeMounts:

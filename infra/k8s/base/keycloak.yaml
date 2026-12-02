@@ -109,6 +109,8 @@ spec:
               optional: true
         - name: JAVA_OPTS_KC_HEAP
           value: $(_BAMBOO_KEYCLOAK_HEAP)
+        - name: JDK_JAVA_OPTIONS
+          value: -XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:TrimNativeHeapInterval=60000
         - name: KC_BOOTSTRAP_ADMIN_PASSWORD
           value: $(_BAMBOO_KEYCLOAK_ADMIN_PASSWORD)
         - name: KC_BOOTSTRAP_ADMIN_USERNAME

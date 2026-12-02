@@ -124,6 +124,8 @@ spec:
           value: bms
         - name: JAVA_OPTS
           value: $(_BAMBOO_DEBEZIUM_JAVA_OPTS)
+        - name: JDK_JAVA_OPTIONS
+          value: -XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:TrimNativeHeapInterval=60000
         - name: MALLOC_ARENA_MAX
           value: '2'
         ports:

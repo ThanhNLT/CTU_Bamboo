@@ -23,6 +23,9 @@ x-logging: &logging
     max-size: "10m"
     max-file: "3"
 
+# JVM trả RAM khi nhàn rỗi, như x-jvm-idle-trim trong core.yml (image glibc).
+x-jvm-idle-trim: &jvm-idle-trim "-XX:G1PeriodicGCInterval=60000 -XX:MinHeapFreeRatio=10 -XX:MaxHeapFreeRatio=30 -XX:TrimNativeHeapInterval=60000"
+
 services:
   meilisearch:
     logging: *logging
@@ -53,6 +56,7 @@ services:
     image: apache/tika:4.1.0-1
     environment:
       JAVA_TOOL_OPTIONS: ${TIKA_JAVA_OPTS:--Xmx512m}
+      JDK_JAVA_OPTIONS: *jvm-idle-trim
       MALLOC_ARENA_MAX: "2"
     restart: unless-stopped
     healthcheck:
@@ -182,6 +186,7 @@ services:
       DEBEZIUM_FORMAT_KEY_SCHEMAS_ENABLE: "false"
       DEBEZIUM_FORMAT_VALUE_SCHEMAS_ENABLE: "false"
       JAVA_OPTS: ${DEBEZIUM_JAVA_OPTS:--Xms64m -Xmx384m}
+      JDK_JAVA_OPTIONS: *jvm-idle-trim
       MALLOC_ARENA_MAX: "2"
     volumes:
       - debezium-data:/debezium/data
@@ -398,8 +403,9 @@ services:
       - "127.0.0.1:11434:11434"
       - "127.0.0.1:8866:8000"
     restart: unless-stopped
+    # bash /dev/tcp thay python -c (khoảng 2 ms thay vì 170 ms CPU mỗi lần kiểm).
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/healthz', timeout=2)"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /healthz HTTP/1.0\r\n\r\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
       interval: 30s
       timeout: 3s
       retries: 3

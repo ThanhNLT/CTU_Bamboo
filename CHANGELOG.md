@@ -28,6 +28,15 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 ### Hiệu năng
 
 - **Tận dụng tài nguyên theo máy:** `make up` và trình cài một lệnh có thêm mức RAM 32 (Docker thấy từ 24 GB): heap Keycloak, Flowable, Kafka, Tika 1 GB, Debezium 768 MB, Meilisearch lập chỉ mục với 1 GiB, giữ tới 3 mô hình AI, nhiều kết nối CSDL hơn (Keycloak 30, `actions` 20, biến mới `ACTIONS_DB_POOL`), dịch vụ dùng thưa ngủ sau 15 phút thay vì 5. PostgreSQL không còn dùng mặc định của image (`shared_buffers` 128 MB): `shared_buffers`, `effective_cache_size`, `work_mem`, `maintenance_work_mem` theo mức RAM (8: 128MB/1GB/4MB/64MB, 16: 512MB/4GB/16MB/256MB, 32: 1GB/8GB/32MB/512MB; đổi bằng `PG_SHARED_BUFFERS`… trong `.env`), `random_page_cost`, `effective_io_concurrency` cho SSD, `/dev/shm` 256 MB để truy vấn song song không lỗi `could not resize shared memory segment` (k8s: `emptyDir` bộ nhớ). Số worker của cổng API theo số lõi Docker có (nửa số lõi, từ 2 đến 4; mức RAM 8 giữ 1).
+- **Bớt lãng phí khi không ai dùng:** đo trên mức RAM 8 lúc nhàn rỗi, CPU của cả hệ thống giảm từ 16% xuống 12% một lõi và số câu lệnh SQL từ khoảng 1.950 xuống 530 mỗi phút.
+  - `flow-sync` chỉ gọi Flowable nhận việc tự động cho loại hành động có quy trình đang bật hoặc còn lần chạy dở; trước đây cứ 2 giây gọi REST cho đủ mọi loại, kể cả khi chưa có quy trình tự động nào (CSDL Flowable từ 1.320 xuống 120 câu lệnh mỗi phút).
+  - Hasura tắt vòng hỏi action bất đồng bộ (không action nào bất đồng bộ) và đồng bộ metadata mỗi 10 giây thay vì mỗi giây.
+  - `ai-worker` thức dậy mỗi 30 giây thay vì 5 giây khi không có NOTIFY; việc mới vẫn được làm ngay.
+  - `lakehouse-sink` để Kafka giữ yêu cầu đọc tới 5 giây thay vì hỏi lại toàn bộ partition hai lần mỗi giây; dữ liệu đến vẫn được trả ngay.
+  - Healthcheck của `actions`, `sleeper`, OCR dùng bash thay `python -c` (khoảng 2 ms thay vì 170 ms CPU mỗi lần); SeaweedFS kiểm 30 giây một lần thay vì 3 giây (lúc khởi động vẫn mỗi giây).
+  - Keycloak, Flowable, Debezium, Tika, Trino trả RAM khi nhàn rỗi: G1 thu gom định kỳ và co heap đã cấp (`G1PeriodicGCInterval`, `MaxHeapFreeRatio=30`), image glibc trả thêm bộ nhớ native (`TrimNativeHeapInterval`); `-Xmx` giữ nguyên. Đo trên cùng tiến trình: Keycloak bớt khoảng 90 MB, Debezium khoảng 30 MB.
+  - `make test-actions` gỡ `hasura-test` (khoảng 350 MB) khi chạy xong, kể cả khi kiểm thử hỏng; trước đây nó chạy tới khi tắt Docker. `make up` dừng dịch vụ của nhóm đã tắt (Prometheus, Grafana, ClamAV… khi chuyển xuống mức RAM 8), `make down` gỡ cả chúng (`tools/compose_inactive.sh`).
+  - `make k8s-manifests`, `make release-compose` bỏ `COMPOSE_FILE` của Mac có AI chạy trên máy, không còn sinh theo cấu hình Mac.
 
 ### Sửa lỗi
 

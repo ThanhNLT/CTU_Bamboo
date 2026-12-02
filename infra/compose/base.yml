@@ -94,3 +94,8 @@ services:
       HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log
       ACTIONS_SECRET: ${ACTIONS_SECRET:-dev-actions-secret}
       HASURA_GRAPHQL_AUTH_HOOK_MODE: GET
+      # Mặc định Hasura hỏi CSDL metadata mỗi giây cho action bất đồng bộ và cho đồng bộ metadata giữa nhiều bản chạy.
+      # Mọi action đều đồng bộ (app/hasura_metadata.py, _action) nên tắt hẳn vòng hỏi đầu; mỗi CSDL metadata chỉ có
+      # một Hasura nên vòng sau thưa ra 10 giây (vẫn đúng nếu tự chạy thêm bản, chỉ chậm hơn).
+      HASURA_GRAPHQL_ASYNC_ACTIONS_FETCH_INTERVAL: "0"
+      HASURA_GRAPHQL_SCHEMA_SYNC_POLL_INTERVAL: "10000"
