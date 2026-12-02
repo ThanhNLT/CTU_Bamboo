@@ -317,6 +317,10 @@ routes:
       limit-count:
         count: 60
         time_window: 60
+        # Cửa sổ trượt: cửa sổ cố định (mặc định) tính từ lần đầu và hết hạn đúng 60 giây sau, đợt dò mật khẩu vắt qua
+        # lúc hết hạn lọt được tới 120 lần trong vài giây. Cửa sổ trượt cộng thêm số lần của phút trước theo phần thời
+        # gian còn chồng lấn, nên đợt dồn dập rơi vào lúc nào cũng chỉ qua được khoảng 60 lần.
+        window_type: sliding
         key: remote_addr
         rejected_code: 429
         rejected_msg: "Quá nhiều lần đăng nhập, thử lại sau"
