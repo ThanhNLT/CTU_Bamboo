@@ -85,8 +85,18 @@ jobs:
         run: |
           curl -fsSL "https://raw.githubusercontent.com/k3d-io/k3d/${K3D_VERSION}/install.sh" | TAG="${K3D_VERSION}" bash
           k3d cluster create bamboo --image "${K3S_IMAGE}" --k3s-arg "--disable=traefik@server:0" --wait
+      - name: Nạp image vào cụm
+        run: |
+          # k3d vẫn báo thành công, thoát 0 khi ctr trong node nạp lỗi (blob bị cắt cụt): kiểm image trong node, thiếu thì nạp lại.
           for name in actions seed migrate web keycloak openbao gateway; do
-            k3d image import -c bamboo "ghcr.io/thanhnlt/bamboo-$name:dev"
+            image="ghcr.io/thanhnlt/bamboo-$name:dev"
+            for attempt in 1 2 3; do
+              k3d image import -c bamboo "$image" || true
+              docker exec k3d-bamboo-server-0 crictl inspecti "$image" > /dev/null && continue 2
+              echo "Lần $attempt/3: chưa thấy $image trong node k3d-bamboo-server-0"
+            done
+            echo "::error::Cụm k3d thiếu image $image sau 3 lần nạp"
+            exit 1
           done
       - name: Triển khai overlay ci
         run: |
