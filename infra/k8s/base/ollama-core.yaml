@@ -80,6 +80,8 @@ spec:
               name: bamboo-settings
               key: OLLAMA_MAX_LOADED_MODELS
               optional: true
+        - name: CUDA_CACHE_PATH
+          value: /root/.ollama/cuda-cache
         - name: OLLAMA_CONTEXT_LENGTH
           value: '12288'
         - name: OLLAMA_FLASH_ATTENTION

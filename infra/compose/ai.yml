@@ -35,6 +35,8 @@ services:
       OLLAMA_CONTEXT_LENGTH: "12288"
       OLLAMA_FLASH_ATTENTION: "1"
       OLLAMA_KV_CACHE_TYPE: ${AI_KV_CACHE_TYPE:-q4_0}
+      # Cache biên dịch CUDA nằm trên volume mô hình: để trong container thì mất mỗi lần tạo lại (lần nạp đầu 19 giây thay vì 2 giây)
+      CUDA_CACHE_PATH: /root/.ollama/cuda-cache
       AI_CHAT_MODEL: ${AI_CHAT_MODEL:-qwen3:4b-instruct-2507-q4_K_M}
       AI_EMBED_MODEL: ${AI_EMBED_MODEL:-bge-m3}
     entrypoint:
