@@ -173,7 +173,7 @@ Mức: **Có** = đã hiện thực, có kiểm thử; **Một phần** = có nh
 |---|---|---|---|---|
 | Cổng API, WAF | Apache APISIX 3.19, Coraza + OWASP CRS | Apache-2.0 | Một điểm vào, kiểm token tại biên, WAF, giới hạn tần suất, websocket | Có |
 | Định danh, SSO, MFA | Keycloak 26 | Apache-2.0 | Đăng nhập OIDC + PKCE, một tài khoản nhiều tenant, OTP bắt buộc cho quản trị nền tảng | Có |
-| API dữ liệu | Hasura GraphQL Engine v2 CE | Apache-2.0 | Tự sinh GraphQL từ CSDL, phân quyền theo dòng, subscription thời gian thực, 155 Action nghiệp vụ | Có |
+| API dữ liệu | Hasura GraphQL Engine v2 CE | Apache-2.0 | Tự sinh GraphQL từ CSDL, phân quyền theo dòng, subscription thời gian thực, 159 Action nghiệp vụ | Có |
 | Dữ liệu có cấu trúc | PostgreSQL 17 + PostGIS 3.5 | PostgreSQL, GPL-2.0-or-later (PostGIS) | Nguồn sự thật, ràng buộc nghiệp vụ, nhật ký kiểm toán chuỗi hash, KPI đóng băng | Có |
 | Quy trình | Flowable REST 8; diagram-js, bpmn-moddle (lớp BPMN tự viết) | Apache-2.0; MIT | Luồng duyệt BPMN, thiết kế quy trình trên giao diện, chạy thử sandbox, quy trình tự động (hẹn giờ, webhook, sự kiện) | Có |
 | Lưu trữ đối tượng | SeaweedFS 4 | Apache-2.0 | Tệp đính kèm, ổ đĩa, Lakehouse; bucket kiểm dịch, link có chữ ký | Có |
@@ -562,7 +562,7 @@ Mở <http://localhost:5173> và đăng nhập bằng tài khoản demo.
 ## Cơ sở dữ liệu demo
 
 Dữ liệu demo của **Tập đoàn X** hư cấu, 100% giả lập, tự nạp lần đầu chạy (`SEED_DEMO=true`, tắt bằng `false` khi dùng cho
-công ty thật: [Khởi tạo cho công ty mới](docs/van-hanh/cong-ty-moi.md)). Một database PostgreSQL `bms` (70 migration, 23 schema:
+công ty thật: [Khởi tạo cho công ty mới](docs/van-hanh/cong-ty-moi.md)). Một database PostgreSQL `bms` (70 migration, 22 schema:
 [thiết kế CSDL](docs/thiet-ke/03-thiet-ke-csdl.md)); danh sách tài khoản sinh từ `services/seed/app/demo.py`, dùng chung cho CSDL
 và realm Keycloak.
 

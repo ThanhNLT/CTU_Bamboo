@@ -49,7 +49,7 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ### Giấy phép và tài liệu
 
-- **README khớp với hiện trạng:** ghi đúng bản nào có `compose.release.yml` và trình cài (từ 1.0.0, đã gắn vào bản phát hành; image GHCR công khai), hai ứng dụng ngành mẫu ở Tầng 3 (`examples/kho-hang`, `examples/khach-hang`), trang Thông tin công ty và Quản lý chức năng, Kubernetes với Argo CD và External Secrets trong `infra/k8s`, số Action (155), migration (70) và schema (23).
+- **README khớp với hiện trạng:** ghi đúng bản nào có `compose.release.yml` và trình cài (từ 1.0.0, đã gắn vào bản phát hành; image GHCR công khai), hai ứng dụng ngành mẫu ở Tầng 3 (`examples/kho-hang`, `examples/khach-hang`), trang Thông tin công ty và Quản lý chức năng, Kubernetes với Argo CD và External Secrets trong `infra/k8s`, số Action (159), migration (70) và schema (22).
 
 ## [1.0.0] - 2026-11-29
 
