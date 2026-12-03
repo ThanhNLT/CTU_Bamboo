@@ -74,6 +74,8 @@ spec:
           value: kafka:9092
         - name: DEBEZIUM_SINK_KAFKA_PRODUCER_KEY_SERIALIZER
           value: org.apache.kafka.common.serialization.StringSerializer
+        - name: DEBEZIUM_SINK_KAFKA_PRODUCER_MAX_BLOCK_MS
+          value: '600000'
         - name: DEBEZIUM_SINK_KAFKA_PRODUCER_SASL_JAAS_CONFIG
           value: org.apache.kafka.common.security.scram.ScramLoginModule required username="debezium" password="$(_BAMBOO_DEBEZIUM_KAFKA_PASSWORD)";
         - name: DEBEZIUM_SINK_KAFKA_PRODUCER_SASL_MECHANISM
