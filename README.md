@@ -71,7 +71,7 @@ thành ba tầng theo nguyên tắc phân tách mối quan tâm:
 |---|---|---|
 | **Tầng 1 – Nền tảng Dịch vụ Lõi số** | Chạy ngầm, không có giao diện người dùng (headless), cung cấp dịch vụ dùng chung như một PaaS: định danh, cổng API, dữ liệu có cấu trúc và phi cấu trúc, luồng công việc, kiểm toán, truyền thông | Keycloak, APISIX, PostgreSQL + Hasura, SeaweedFS, Flowable, OpenBao, Kafka, Iceberg, Trino... chỉ phục vụ qua cổng API |
 | **Tầng 2 – Không gian Năng lực số** | Ứng dụng có giao diện cho nhân viên và quản lý, dùng dịch vụ của Tầng 1, tổ chức theo 4 không gian H-P-D-I | Ứng dụng web Refine với ứng dụng chính **Đề nghị mua sắm – thanh toán** và các trang của cả 4 không gian |
-| **Tầng 3 – Nền tảng Kinh doanh số** | Ứng dụng nghiệp vụ chuyên ngành, cắm–rút linh hoạt (OMS, WMS, MES, EMR, CRM...) | Định hướng phát triển; cắm vào nền tảng theo cùng cách Tầng 2 đang dùng |
+| **Tầng 3 – Nền tảng Kinh doanh số** | Ứng dụng nghiệp vụ chuyên ngành, cắm–rút linh hoạt (OMS, WMS, MES, EMR, CRM...) | Hai ứng dụng ngành mẫu chạy được, cắm vào bằng mô-đun ngoài: **Kho hàng** (WMS rút gọn) và **Khách hàng** (CRM rút gọn) trong [`examples/`](examples/); ứng dụng ngành đầy đủ là hướng phát triển |
 
 Thay đổi nghiệp vụ ở tầng trên không làm ảnh hưởng nền tảng ở tầng dưới. Nền tảng trung lập ngành: cơ cấu tổ chức, phân quyền,
 hạn mức duyệt, danh mục đều là **dữ liệu doanh nghiệp tự khai báo**, không viết cứng trong mã. Kịch bản demo là **Tập đoàn X**
@@ -129,14 +129,15 @@ Monorepo xếp theo vai trò ([ADR #60](docs/quan-ly-du-an/05-quyet-dinh-kien-tr
 apps/web/            Giao diện Refine (package pnpm @bamboo/web)
 services/            Dịch vụ Python: actions, seed, ocr, sleeper
 packages/py-common/  Gói Python dùng chung bamboo-common (client OpenBao, Flowable, Ollama, quét tệp, mã hóa PII)
-infra/compose/       Định nghĩa dịch vụ theo nhóm (core, data, ai, scan, test, gpu), compose.yaml ở gốc include
+infra/compose/       Định nghĩa dịch vụ theo nhóm (core, data, ai, scan, test, gpu, mac, mtls), compose.yaml ở gốc include
 infra/docker/        Dockerfile của mọi image Bamboo
-infra/platform/      Cấu hình dịch vụ bên thứ ba: APISIX, Flowable, Hasura, Kafka, Keycloak, OpenBao, Trino, Vector
-infra/k8s/           Chỗ dành sẵn cho k3s/GitOps (chưa có manifest)
+infra/platform/      Cấu hình dịch vụ bên thứ ba: APISIX, Flowable, Hasura, Kafka, Keycloak, Mosquitto, OpenBao, Trino, Vector,
+                     giám sát (OpenTelemetry, Prometheus, Grafana); chứng thư gốc tin cậy cho chữ ký số (trust/)
+infra/k8s/           Manifest Kubernetes (k3s) theo kustomize: base, overlays, Application của Argo CD, External Secrets
 db/                  Migration, vai trò CSDL, kiểm thử SQL
 tools/               Script CI, CSDL, vận hành, sao lưu, GitOps, phát hành, cài đặt, smoke AI/OCR
 tests/e2e/           Kiểm thử đầu–cuối Playwright (package pnpm @bamboo/e2e)
-examples/            Ví dụ cho bên thứ ba: mô-đun ngoài mẫu mo-dun-mau (ADR #58)
+examples/            Mô-đun ngoài mẫu mo-dun-mau (ADR #58); ứng dụng ngành Tầng 3 kho-hang, khach-hang (ADR #97)
 docs/                Tài liệu kỹ thuật (Sphinx)
 ```
 
@@ -172,7 +173,7 @@ Mức: **Có** = đã hiện thực, có kiểm thử; **Một phần** = có nh
 |---|---|---|---|---|
 | Cổng API, WAF | Apache APISIX 3.19, Coraza + OWASP CRS | Apache-2.0 | Một điểm vào, kiểm token tại biên, WAF, giới hạn tần suất, websocket | Có |
 | Định danh, SSO, MFA | Keycloak 26 | Apache-2.0 | Đăng nhập OIDC + PKCE, một tài khoản nhiều tenant, OTP bắt buộc cho quản trị nền tảng | Có |
-| API dữ liệu | Hasura GraphQL Engine v2 CE | Apache-2.0 | Tự sinh GraphQL từ CSDL, phân quyền theo dòng, subscription thời gian thực, 99 Action nghiệp vụ | Có |
+| API dữ liệu | Hasura GraphQL Engine v2 CE | Apache-2.0 | Tự sinh GraphQL từ CSDL, phân quyền theo dòng, subscription thời gian thực, 155 Action nghiệp vụ | Có |
 | Dữ liệu có cấu trúc | PostgreSQL 17 + PostGIS 3.5 | PostgreSQL, GPL-2.0-or-later (PostGIS) | Nguồn sự thật, ràng buộc nghiệp vụ, nhật ký kiểm toán chuỗi hash, KPI đóng băng | Có |
 | Quy trình | Flowable REST 8; diagram-js, bpmn-moddle (lớp BPMN tự viết) | Apache-2.0; MIT | Luồng duyệt BPMN, thiết kế quy trình trên giao diện, chạy thử sandbox, quy trình tự động (hẹn giờ, webhook, sự kiện) | Có |
 | Lưu trữ đối tượng | SeaweedFS 4 | Apache-2.0 | Tệp đính kèm, ổ đĩa, Lakehouse; bucket kiểm dịch, link có chữ ký | Có |
@@ -188,7 +189,7 @@ Mức: **Có** = đã hiện thực, có kiểm thử; **Một phần** = có nh
 | Che dữ liệu cá nhân | Microsoft Presidio | MIT | Nhận diện CCCD, điện thoại, tài khoản, email theo mẫu Việt Nam; bản che trong nhật ký và ô trao đổi | Có |
 | Thông báo đa kênh | Hàng đợi `msg.queue` trong PostgreSQL; Mailpit (hộp thư thử) | –; MIT | Email, SMS, webhook có thử lại, hàng chết, biên nhận có chữ ký chống chối bỏ | Có |
 | Nhật ký, truy vết, giám sát | Vector 0.46 (tùy chọn), bảng `obs.log_event`; OpenTelemetry Collector, Jaeger 2, Prometheus 3, Grafana 13 (nhóm `observability`) | MPL-2.0; Apache-2.0; AGPL-3.0-only (Grafana, chạy riêng, không sửa) | Log kèm `X-Request-Id`, đã che dữ liệu cá nhân; span theo yêu cầu và câu lệnh SQL; số liệu, bảng điều khiển, cảnh báo | Có |
-| Sao lưu, GitOps | Script `tools/ops`, `tools/gitops` | Apache-2.0 | Sao lưu theo lịch, diễn tập khôi phục có kiểm chuỗi hash; đối chiếu hệ thống với cấu hình trong Git theo chu kỳ (systemd timer hoặc cron, tự bật khi `BAMBOO_ENV=production`) | Một phần (không dùng Argo CD, Kubernetes) |
+| Sao lưu, GitOps | Script `tools/ops`, `tools/gitops`; k3s, Argo CD, External Secrets Operator | Apache-2.0 | Sao lưu theo lịch, diễn tập khôi phục có kiểm chuỗi hash; với Docker Compose, đối chiếu hệ thống với cấu hình trong Git theo chu kỳ (systemd timer hoặc cron, tự bật khi `BAMBOO_ENV=production`); với Kubernetes, manifest sinh từ compose (`make k8s-manifests`), Argo CD tự đồng bộ từ Git, cài đặt lấy từ OpenBao qua External Secrets, CI dựng thử trên cụm k3s tạm | Có (Kubernetes mới thử trên cụm một node) |
 | Dịch vụ nghiệp vụ | Python 3.13, FastAPI, psycopg | MIT, LGPL-3.0 (psycopg, dùng như thư viện) | Hasura Actions, xác thực, đồng bộ, worker nền, job khởi tạo | Có |
 | Giao diện | Refine 5, React 19, Ant Design 5 | MIT | Ứng dụng web Tầng 2, đầy đủ tiếng Việt và tiếng Anh | Có |
 
@@ -268,6 +269,8 @@ flowchart LR
 | | Thiết kế quy trình BPMN: vẽ, kiểm lỗi, chạy thử, phát hành, yêu cầu sửa, chạy tự động | `/p/process` |
 | | Dự án và kế hoạch: văn bản kế hoạch chi tiết, WBS, phụ thuộc tự dời lịch, sơ đồ Gantt, đường găng, đường cơ sở, báo cáo tiến độ theo kỳ (in PDF) | `/p/projects` |
 | | Quản trị: cơ cấu tổ chức, người dùng, vai trò và phân quyền, danh mục và dữ liệu chủ (có nhập Excel), hạn mức duyệt | `/admin/org`, `/admin/people`, `/admin/roles`, `/admin/catalog`, `/admin/approval-rules` |
+| | Thông tin công ty: thông tin pháp lý xác thực bằng chữ ký số, chủ sở hữu và quyền quản trị | `/admin/company` |
+| | Quản lý chức năng: bật, tắt công cụ cho từng công ty; đăng ký mô-đun ngoài (ứng dụng ngành Tầng 3) | `/admin/modules` |
 | [D] Dữ liệu số | Trung tâm điều hành thời gian thực kèm bản đồ cơ sở (quy trình, sản xuất, bệnh viện, chất lượng) | `/d/ops` |
 | | Dịch vụ dữ liệu trên Lakehouse | `/d/services` |
 | | Bản sao số phòng sạch: chuỗi đo, ngưỡng, sự cố, ghi nhận sự cố | `/d/twin` |
@@ -282,6 +285,7 @@ flowchart LR
 | | Quản trị tác tử AI: mô hình, guardrail, tốc độ, tài nguyên | `/i/agents` |
 | Vận hành | Hàng đợi tin nhắn (đưa lại tin chết, xác minh biên nhận) | `/admin/queue` |
 | | Vận hành hệ thống: nhật ký tập trung, neo kiểm toán, sao lưu | `/admin/ops` |
+| Tầng 3 (mẫu) | Kho hàng: nhập kho từ phiếu nhận hàng của Bamboo, xuất kho, cảnh báo tồn thấp; Khách hàng: khách hàng, cơ hội bán hàng theo giai đoạn. Chạy riêng rồi đăng ký ở `/admin/modules` ([cách chạy](docs/thiet-ke/06-dich-vu-nen-tang.md)) | `examples/kho-hang`, `examples/khach-hang` |
 
 Trang AI và OCR tự chọn nơi chạy: GPU NVIDIA nếu máy có, GPU Apple (Metal) trên Mac Apple Silicon, không có GPU thì CPU khi Docker có từ 7 GB RAM (máy 8 GB chạy được, chậm hơn khi đổi mô hình); dưới mức đó AI tắt và báo lý do (xem mục dưới).
 
@@ -317,11 +321,11 @@ Windows (PowerShell):
 irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
 ```
 
-- **Kho mã đang để riêng tư:** link `raw.githubusercontent.com` chỉ chạy khi kho công khai. Người có quyền đọc kho cài
-  [GitHub CLI](https://cli.github.com), chạy `gh auth login` (và `gh auth refresh -s read:packages` nếu image GHCR riêng tư), rồi:
+- Trình cài tải `compose.release.yml` của bản phát hành (có từ bản 1.0.0) và image công khai trên GHCR, không cần tài khoản
+  GitHub. Nếu kho mã chưa công khai, người có quyền đọc kho cài [GitHub CLI](https://cli.github.com), chạy `gh auth login`, rồi:
   `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.sh -H "Accept: application/vnd.github.raw" | sh`
-  (PowerShell: `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex`).
-  Trình cài tự dùng tài khoản GitHub CLI để tải cấu hình và đăng nhập `ghcr.io`.
+  (PowerShell: `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex`);
+  trình cài tự dùng tài khoản GitHub CLI để tải cấu hình.
 - Cài vào `~/.bamboo` (Windows: `%LOCALAPPDATA%\Bamboo`); sau đó điều khiển bằng `bamboo start | stop | status | logs | update | uninstall`.
 - Chọn bản: `curl -fsSL …/install.sh | sh -s -- --version 1.0.0` (PowerShell: `$env:BAMBOO_VERSION = "1.0.0"` trước lệnh).
 - Chạy lại lệnh cài (hoặc `bamboo update`) để nâng cấp; dữ liệu giữ nguyên, migration CSDL tự chạy. Tải bị ngắt thì chạy lại,
@@ -380,15 +384,14 @@ một tài khoản ở mục [Cơ sở dữ liệu demo](#cơ-sở-dữ-liệu-d
 - **Cấu hình:** mọi biến có giá trị mặc định cho máy dev; muốn đổi thì `cp .env.example .env` rồi sửa. Triển khai thật (tên miền
   HTTPS, `BAMBOO_ENV=production`, sao lưu, nâng cấp): [Triển khai production](docs/van-hanh/trien-khai.md).
 
-**Chạy bằng image dựng sẵn**, không cần mã nguồn (Docker Compose 2.40.2+; kho và gói GHCR phải ở chế độ công khai). Image dựng sẵn
-có cho bản 0.1.0–0.3.0 và từ 0.5.2 (amd64 và arm64, Mac Apple Silicon chạy native); bản 0.4.0–0.5.1 chạy từ mã nguồn bằng lệnh
-ở trên.
+**Chạy bằng image dựng sẵn**, không cần mã nguồn (Docker Compose 2.40.2+). Image công khai trên GHCR có cho bản 0.1.0–0.3.0,
+0.5.2 và 1.0.0 (amd64 và arm64, Mac Apple Silicon chạy native); bản 0.4.0–0.5.1 chạy từ mã nguồn bằng lệnh ở trên.
 
 ```bash
 docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y
 ```
 
-Hoặc tải `compose.release.yml` ở trang phát hành rồi `docker compose -f compose.release.yml up -d`.
+Hoặc tải `compose.release.yml` ở trang phát hành (từ bản 1.0.0) rồi `docker compose -f compose.release.yml up -d`.
 
 **Công cụ vận hành** (giá trị mặc định cho máy dev; chỉ nghe `127.0.0.1`, không đi qua cổng API):
 
@@ -559,7 +562,7 @@ Mở <http://localhost:5173> và đăng nhập bằng tài khoản demo.
 ## Cơ sở dữ liệu demo
 
 Dữ liệu demo của **Tập đoàn X** hư cấu, 100% giả lập, tự nạp lần đầu chạy (`SEED_DEMO=true`, tắt bằng `false` khi dùng cho
-công ty thật: [Khởi tạo cho công ty mới](docs/van-hanh/cong-ty-moi.md)). Một database PostgreSQL `bms` (55 migration, 21 schema:
+công ty thật: [Khởi tạo cho công ty mới](docs/van-hanh/cong-ty-moi.md)). Một database PostgreSQL `bms` (70 migration, 23 schema:
 [thiết kế CSDL](docs/thiet-ke/03-thiet-ke-csdl.md)); danh sách tài khoản sinh từ `services/seed/app/demo.py`, dùng chung cho CSDL
 và realm Keycloak.
 

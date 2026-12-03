@@ -47,6 +47,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 - **Không phát hành được compose dạng OCI (`oci://ghcr.io/thanhnlt/bamboo:<phiên bản>`):** `docker compose publish` đọc tệp mà không thay biến nên từ chối `cpus: ${BAMBOO_CPU_LIMIT:-0}` và cổng viết dạng chuỗi có biến. `tools/release/compose_release.py` viết cổng ở dạng đầy đủ và sinh thêm `compose.oci.yml` (bỏ giới hạn CPU, mặc định vốn không giới hạn) để đóng gói OCI; `compose.release.yml` ở GitHub Release và trình cài giữ nguyên `BAMBOO_CPU_LIMIT`. Workflow `Images` chạy thử `publish --dry-run` trên mọi pull request.
 - **Giới hạn đăng nhập ở cổng API lọt gần gấp đôi ngưỡng:** route `keycloak-login` (60 lần/phút theo IP, ADR #34) đếm bằng cửa sổ cố định của `limit-count`, tính từ lần đầu và hết hạn đúng 60 giây sau, nên đợt gửi vắt qua lúc hết hạn qua được tới 120 lần trong vài giây. Trên CI, 80 lần sai mật khẩu gửi trong 3 giây ngay sau Playwright đều tới Keycloak, kiểm thử "giới hạn tần suất đăng nhập" của `make test-gateway` hỏng ngẫu nhiên. Route chuyển sang cửa sổ trượt (`window_type: sliding`: cộng thêm số lần của phút trước theo phần thời gian còn chồng lấn); kiểm thử in thời gian gửi và các mã trạng thái nhận được khi hỏng.
 
+### Giấy phép và tài liệu
+
+- **README khớp với hiện trạng:** ghi đúng bản nào có `compose.release.yml` và trình cài (từ 1.0.0, đã gắn vào bản phát hành; image GHCR công khai), hai ứng dụng ngành mẫu ở Tầng 3 (`examples/kho-hang`, `examples/khach-hang`), trang Thông tin công ty và Quản lý chức năng, Kubernetes với Argo CD và External Secrets trong `infra/k8s`, số Action (155), migration (70) và schema (23).
+
 ## [1.0.0] - 2026-11-29
 
 Bản ổn định đầu tiên. Từ bản này, phiên bản tuân theo Semantic Versioning: thay đổi phá vỡ API GraphQL, `/api/v1`, `/ext-api/v1` hay cấu hình triển khai chỉ có ở bản chính tiếp theo.
