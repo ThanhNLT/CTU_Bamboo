@@ -162,6 +162,9 @@ services:
         username="debezium" password="${DEBEZIUM_KAFKA_PASSWORD:-debezium-kafka-dev}";
       DEBEZIUM_SINK_KAFKA_PRODUCER_KEY_SERIALIZER: org.apache.kafka.common.serialization.StringSerializer
       DEBEZIUM_SINK_KAFKA_PRODUCER_VALUE_SERIALIZER: org.apache.kafka.common.serialization.StringSerializer
+      # Kafka khởi động lại cần tới 5 phút (start_period 315s): mặc định 60 giây chờ metadata thì engine dừng hẳn, mất CDC
+      # đến khi khởi động lại Debezium. Chờ 10 phút để tự nối lại.
+      DEBEZIUM_SINK_KAFKA_PRODUCER_MAX_BLOCK_MS: 600000
       DEBEZIUM_SOURCE_CONNECTOR_CLASS: io.debezium.connector.postgresql.PostgresConnector
       DEBEZIUM_SOURCE_OFFSET_STORAGE_FILE_FILENAME: /debezium/data/offsets.dat
       DEBEZIUM_SOURCE_OFFSET_FLUSH_INTERVAL_MS: 5000
