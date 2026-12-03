@@ -105,8 +105,8 @@ và dữ liệu không sạch khi quy trình chưa chuẩn.
 ### Các phiên bản đã phát hành
 
 Bản phát hành ở [GitHub Releases](https://github.com/ThanhNLT/CTU_Bamboo/releases), mỗi bản gồm mã nguồn `bamboo-<phiên bản>.tar.gz`
-và `SHA256SUMS`; bản 0.1.0–0.3.0 và từ 0.5.2 có thêm `compose.release.yml` và image dựng sẵn (amd64, arm64) trên GitHub
-Container Registry. Định dạng
+và `SHA256SUMS`. Bản 0.1.0–0.3.0, 0.5.2 và 1.0.0 có image dựng sẵn (amd64, arm64) trên GitHub Container Registry; từ bản
+1.0.0, mỗi bản còn kèm `compose.release.yml` và trình cài `install.sh`, `install.ps1` mà lệnh cài đặt bên dưới tải về. Định dạng
 phát hành chính thức là `.tar.gz` (tệp zip do GitHub tự sinh kèm mỗi bản).
 
 | Phiên bản | Ngày | Nội dung chính |
