@@ -96,6 +96,7 @@ và dữ liệu không sạch khi quy trình chưa chuẩn.
 | | |
 |---|---|
 | Mã nguồn | <https://github.com/ThanhNLT/CTU_Bamboo> |
+| Bản chạy thử trực tuyến | <https://recruiting-reserves-wireless-leaving.trycloudflare.com>: đăng nhập bằng [tài khoản demo](#tài-khoản-demo), mật khẩu `demo-password`. Chạy trên máy của nhóm qua Cloudflare Tunnel, có thể tạm ngưng hoặc đổi địa chỉ; khi đó chạy trên máy mình theo mục [Cài đặt bằng một lệnh](#cài-đặt-bằng-một-lệnh) |
 | Báo lỗi, đề xuất | [GitHub Issues](https://github.com/ThanhNLT/CTU_Bamboo/issues) (có mẫu báo lỗi và đề xuất); lỗ hổng bảo mật: [SECURITY.md](SECURITY.md) |
 | Hỏi đáp, trao đổi | [GitHub Discussions](https://github.com/ThanhNLT/CTU_Bamboo/discussions); các kênh hỗ trợ: [SUPPORT.md](SUPPORT.md) |
 | Đóng góp | [CONTRIBUTING.md](CONTRIBUTING.md), [Quy tắc ứng xử](CODE_OF_CONDUCT.md) |
