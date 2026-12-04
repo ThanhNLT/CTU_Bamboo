@@ -47,6 +47,8 @@ Jaeger 2 (jaegertracing/jaeger, nhóm observability) Apache-2.0
 Prometheus 3 (prom/prometheus, nhóm observability) Apache-2.0
 Grafana OSS 13 (grafana/grafana-oss, nhóm observability) AGPL-3.0-only (dịch vụ riêng, không sửa đổi)
 Mailpit (axllent/mailpit, hộp thư thử)           MIT
+ghostunnel 1.11 (ghostunnel/ghostunnel, overlay mtls tùy chọn: sidecar TLS cho Hasura) Apache-2.0
+SoftHSM2 2.6 (gói Debian softhsm2 trong image actions: token PKCS#11 bằng phần mềm) BSD-2-Clause
 nginx (nginxinc/nginx-unprivileged)              BSD-2-Clause
 Python 3.13 (python:3.13-slim)                   PSF-2.0
 Node.js 22 (node:22-alpine, chỉ lúc build)       MIT
