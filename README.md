@@ -25,13 +25,16 @@ Bài thi OLP Phần mềm nguồn mở 2026, chủ đề *Xây dựng Hệ đi�
 
 **[English summary](README.en.md)**
 
+> **Dùng thử (ban giám khảo):** cài bằng một lệnh trên máy có Docker (mục [Cài đặt bằng một lệnh](#cài-đặt-bằng-một-lệnh)),
+> rồi đi qua luồng nghiệp vụ 15 phút theo [Hướng dẫn dùng thử](docs/van-hanh/dung-thu.md); mọi dịch vụ, kể cả AI, chạy trên máy dùng thử.
+
 > **Về địa chỉ kho mã:** ngày 26/11/2026 GitHub khóa tài khoản nhóm `CTUBamboo` (chỉ báo vi phạm Điều khoản dịch vụ, không
 > nêu lý do cụ thể; nhóm đã gửi yêu cầu xem xét). Dự án chuyển nguyên lịch sử sang kho này. Diễn biến và những gì còn ở kho
 > cũ: [Nhật ký chuyển kho mã](docs/quan-ly-du-an/07-chuyen-kho-ma.md).
 
 **Mục lục:** [Giấy phép](#giấy-phép) · [Giới thiệu](#giới-thiệu-về-bamboo) · [Thông tin phần mềm](#thông-tin-về-phần-mềm) ·
 [Kiến trúc](#kiến-trúc-hệ-thống) · [Luồng dữ liệu](#các-luồng-dữ-liệu-chính) · [Chức năng](#chức-năng-có-sẵn-có-giao-diện) ·
-[Cấu hình máy](#yêu-cầu-cấu-hình-máy-tính) · [Cài bằng một lệnh](#cài-đặt-bằng-một-lệnh) · [Chạy từ mã nguồn](#chạy-từ-mã-nguồn-với-docker) ·
+[Cấu hình máy](#yêu-cầu-cấu-hình-máy-tính) · [Cài bằng một lệnh](#cài-đặt-bằng-một-lệnh) · [Dùng thử](docs/van-hanh/dung-thu.md) · [Chạy từ mã nguồn](#chạy-từ-mã-nguồn-với-docker) ·
 [Chạy native](#chạy-native-không-dùng-docker) · [Dữ liệu demo](#cơ-sở-dữ-liệu-demo)
 
 ## Giấy phép
@@ -96,7 +99,7 @@ và dữ liệu không sạch khi quy trình chưa chuẩn.
 | | |
 |---|---|
 | Mã nguồn | <https://github.com/ThanhNLT/CTU_Bamboo> |
-| Bản chạy thử trực tuyến | <https://recruiting-reserves-wireless-leaving.trycloudflare.com>: đăng nhập bằng [tài khoản demo](#tài-khoản-demo), mật khẩu `demo-password`. Chạy trên máy của nhóm qua Cloudflare Tunnel, có thể tạm ngưng hoặc đổi địa chỉ; khi đó chạy trên máy mình theo mục [Cài đặt bằng một lệnh](#cài-đặt-bằng-một-lệnh) |
+| Dùng thử | Tự chạy trên máy bằng [một lệnh](#cài-đặt-bằng-một-lệnh) rồi theo [Hướng dẫn dùng thử](docs/van-hanh/dung-thu.md) (luồng nghiệp vụ 15 phút, [tài khoản demo](#tài-khoản-demo), mật khẩu `demo-password`) |
 | Báo lỗi, đề xuất | [GitHub Issues](https://github.com/ThanhNLT/CTU_Bamboo/issues) (có mẫu báo lỗi và đề xuất); lỗ hổng bảo mật: [SECURITY.md](SECURITY.md) |
 | Hỏi đáp, trao đổi | [GitHub Discussions](https://github.com/ThanhNLT/CTU_Bamboo/discussions); các kênh hỗ trợ: [SUPPORT.md](SUPPORT.md) |
 | Đóng góp | [CONTRIBUTING.md](CONTRIBUTING.md), [Quy tắc ứng xử](CODE_OF_CONDUCT.md) |
@@ -341,6 +344,8 @@ irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
   phần image đã tải được giữ.
 - Trình cài kiểm phiên bản Docker, Compose, RAM và ổ đĩa trước khi tải; Docker Desktop chưa mở thì tự mở. Cấu hình máy ghi ở
   `.env` trong thư mục cài, thêm dòng ngoài khối tự sinh để đổi.
+- Cài xong: mở <http://localhost:8000>, bấm **Đăng nhập**, dùng [tài khoản demo](#tài-khoản-demo); luồng dùng thử gợi ý:
+  [Hướng dẫn dùng thử](docs/van-hanh/dung-thu.md).
 - Mac Apple Silicon chạy AI trong Docker bằng CPU; muốn AI chạy GPU Metal thì dùng `make up` từ mã nguồn (bên dưới).
 
 ## Chạy từ mã nguồn với Docker

@@ -25,6 +25,10 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 ## [Chưa phát hành]
 
+### Giấy phép và tài liệu
+
+- **Hướng dẫn dùng thử cho ban giám khảo:** `docs/van-hanh/dung-thu.md` (cài bằng một lệnh, luồng nghiệp vụ 15 phút qua 6 bước với tài khoản demo, xử lý trục trặc, tắt và gỡ), mục *Try it* trong `README.en.md`; README thay dòng bản chạy thử trực tuyến (chạy trên máy của nhóm, địa chỉ hay đổi) bằng liên kết tới hướng dẫn tự chạy.
+
 ## [1.0.1] - 2026-12-04
 
 Bản vá của 1.0.0: sửa lỗi CDC dừng khi Kafka khởi động lại lâu, giới hạn đăng nhập ở cổng API, phả hệ dữ liệu tự thu thập; giảm tài nguyên lúc nhàn rỗi; kiểm giấy phép phụ thuộc Python trong CI; tài liệu tiếng Anh, ảnh giao diện và hướng dẫn demo online.
