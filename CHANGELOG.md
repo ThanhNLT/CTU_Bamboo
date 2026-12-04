@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 1.0.0
+  @version 1.0.1
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -24,6 +24,12 @@
 Mọi thay đổi đáng kể của dự án được ghi ở đây. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
 ## [Chưa phát hành]
+
+## [1.0.1] - 2026-12-04
+
+Bản vá của 1.0.0: sửa lỗi CDC dừng khi Kafka khởi động lại lâu, giới hạn đăng nhập ở cổng API, phả hệ dữ liệu tự thu thập; giảm tài nguyên lúc nhàn rỗi; kiểm giấy phép phụ thuộc Python trong CI; tài liệu tiếng Anh, ảnh giao diện và hướng dẫn demo online.
+
+**Nâng cấp:** `make up` (không có migration mới; biến mới đều có mặc định).
 
 ### Hiệu năng
 
@@ -52,6 +58,12 @@ Mọi thay đổi đáng kể của dự án được ghi ở đây. Định d�
 
 - **README khớp với hiện trạng:** ghi đúng bản nào có `compose.release.yml` và trình cài (từ 1.0.0, đã gắn vào bản phát hành; image GHCR công khai), hai ứng dụng ngành mẫu ở Tầng 3 (`examples/kho-hang`, `examples/khach-hang`), trang Thông tin công ty và Quản lý chức năng, Kubernetes với Argo CD và External Secrets trong `infra/k8s`, số Action (159), migration (70) và schema (22).
 - **Kiểm giấy phép phụ thuộc Python:** `tools/ci/check_python_licenses.py` đọc `uv.lock` và `services/ocr/uv.lock`, lấy giấy phép từng gói trên PyPI rồi so với danh sách cho phép, giống `check_licenses.mjs` của web; gói copyleft (psycopg, certifi, reuse…) chỉ qua khi có trong danh sách ngoại lệ kèm lý do. Chạy trong CI và `make check`.
+
+- **NOTICE đủ thành phần của overlay tùy chọn ([#75](https://github.com/ThanhNLT/CTU_Bamboo/pull/75)):** thêm ghostunnel (Apache-2.0, sidecar TLS cho Hasura trong `infra/compose/mtls.yml`) và SoftHSM2 (BSD-2-Clause, token PKCS#11 trong image `actions`).
+- **Tài liệu tiếng Anh:** `README.en.md` tóm tắt dự án (giấy phép, kiến trúc, cài đặt, dịch từ mã nguồn, tài khoản demo), liên kết từ đầu `README.md` ([#77](https://github.com/ThanhNLT/CTU_Bamboo/pull/77)); bản dịch trang *Yêu cầu và kiến trúc* ở `docs/en/overview.md`, có trong mục lục tài liệu ([#80](https://github.com/ThanhNLT/CTU_Bamboo/issues/80)).
+- **Ảnh giao diện trong README ([#78](https://github.com/ThanhNLT/CTU_Bamboo/issues/78)):** Trang chủ, Đề nghị mua sắm, Trung tâm điều hành, Trợ lý AI (`docs/_static/screenshots/`) trong `README.md` và `README.en.md`.
+- **Demo online:** README ghi địa chỉ bản chạy thử trực tuyến ([#83](https://github.com/ThanhNLT/CTU_Bamboo/pull/83)); hướng dẫn `docs/van-hanh/demo-online.md` và script `docs/van-hanh/demo-tunnel.sh` (`start [--refresh]`, `status`, `url`, `stop [--keep]`) mở Cloudflare quick tunnel, ghi địa chỉ công khai vào `.env` và gỡ khi tắt ([#84](https://github.com/ThanhNLT/CTU_Bamboo/pull/84)).
+- **`.mailmap` gộp danh tính commit trùng ([#79](https://github.com/ThanhNLT/CTU_Bamboo/issues/79)):** `git shortlog -sn` còn một dòng cho mỗi thành viên.
 
 ## [1.0.0] - 2026-11-29
 
@@ -455,7 +467,8 @@ docker compose -f oci://ghcr.io/thanhnlt/bamboo:0.1.0 up -d -y
 - `openbao-init` chờ `sys/init` tới 5 phút (raft chậm, hết giờ giữa chừng là mất khóa) và dừng rõ ràng khi thiếu file khóa.
 - `.dockerignore` để build image Python không gửi `node_modules` và tài liệu vào build context.
 
-[Chưa phát hành]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v1.0.0...HEAD
+[Chưa phát hành]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.2...v1.0.0
 [0.5.2]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ThanhNLT/CTU_Bamboo/compare/v0.5.0...v0.5.1
