@@ -253,6 +253,11 @@ flowchart LR
 
 ## Chức năng có sẵn (có giao diện)
 
+<table>
+<tr><td width="50%"><img src="docs/_static/screenshots/trang-chu.png" alt="Trang chủ: việc chờ, hồ sơ gần đây, KPI ghim"><br><sub>Trang chủ: việc chờ, hồ sơ gần đây, KPI ghim</sub></td><td width="50%"><img src="docs/_static/screenshots/de-nghi-mua-sam.png" alt="Đề nghị mua sắm (/p/documents)"><br><sub>Đề nghị mua sắm (/p/documents)</sub></td></tr>
+<tr><td width="50%"><img src="docs/_static/screenshots/trung-tam-dieu-hanh.png" alt="Trung tâm điều hành thời gian thực (/d/ops)"><br><sub>Trung tâm điều hành thời gian thực (/d/ops)</sub></td><td width="50%"><img src="docs/_static/screenshots/tro-ly-ai.png" alt="Trợ lý AI trả lời kèm trích nguồn (/i/assistant)"><br><sub>Trợ lý AI trả lời kèm trích nguồn (/i/assistant)</sub></td></tr>
+</table>
+
 | Không gian | Trang | Đường dẫn |
 |---|---|---|
 | [H] Con người số | Hộp việc, hộp việc duyệt (cả việc nhận qua ủy quyền) | `/p/tasks`, `/p/inbox` |
