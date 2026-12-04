@@ -91,6 +91,25 @@ irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
 Afterwards control it with `bamboo start | stop | status | logs | update | uninstall`. Open **<http://localhost:8000>** (use
 `localhost`, not `127.0.0.1`), choose **Sign in** and use a demo account below.
 
+The first install downloads about 20 GB of images and AI models and takes 15–30 minutes depending on the network; later starts
+take 2–3 minutes. Docker needs at least 8 GB of RAM and 40 GB of disk.
+
+## Try it
+
+A 15-minute tour on your own machine; every account uses the password `demo-password`, and the interface switches to English
+with the **EN** button in the top bar. Sign out from the left sidebar to change user, or use a private window for the second user.
+
+| Step | Sign in as | Do | What to look for |
+|---|---|---|---|
+| 1 | `tgd` (group CEO) | Home, the four H-P-D-I spaces in the menu, then **Operations center** (`/d/ops`) | One entry point; menus follow permissions; live operational figures and a map of the companies |
+| 2 | `nv.muahang.dienthoai` (purchasing officer) | **Purchase requests** (`/p/documents`) → **Create request**: pick a supplier, add a line of about 60 million VND, attach a quote, **Save and submit**. Then ask the **General assistant** (`/i/assistant`) "Who approves purchase requests of 50 million VND or more?" | Files pass quarantine before they are accepted; the approval chain is computed from approval limits; the assistant answers with cited policy documents the user may read |
+| 3 | `tp.muahang.dienthoai`, then `gd.dienthoai` | **Task inbox** → open the request → **Approve**; the second user approves step 2 | The process runs on Flowable and the task appears immediately |
+| 4 | `tp.muahang.dienthoai`, then `gd.taichinh` | **Receiving & payables** (`/p/payables`): record the goods receipt; `gd.taichinh` records the invoice and payment and opens intercompany netting | No over-receipt; invoices are matched against received goods; intercompany payables are netted |
+| 5 | `qd.phongsach.chip`, then `tgd` | **Digital twin** (`/d/twin`): a cleanroom incident; `tgd` opens **Data lineage** (`/d/lineage`) and **BI analytics** (`/i/bi`) | Device readings (MQTT, NGSI-LD) feed the twin; changes flow through CDC → Kafka → Iceberg → Trino |
+| 6 | `tk.duoc.benhvien`, then `gd.taichinh` | The hospital user opens **Purchase requests**; `gd.taichinh` opens **Audit** (`/admin/audit-logs`) and verifies the hash chain | The hospital is a separate tenant and sees no group data; the audit log is hash-chained with signed anchors |
+
+Stop with `bamboo stop` (data kept) or remove everything with `bamboo uninstall`.
+
 ## Run from source
 
 ```bash
@@ -145,7 +164,7 @@ The complete list of 30 accounts is in the [Vietnamese README](README.md#tài-kh
 | | |
 |---|---|
 | Source | <https://github.com/ThanhNLT/CTU_Bamboo> |
-| Online demo | <https://recruiting-reserves-wireless-leaving.trycloudflare.com> with the demo accounts above (password `demo-password`). It runs on the team's machine through Cloudflare Tunnel, so it may pause or change address; if so, install locally with one command |
+| Try it | Install locally with [one command](#install-with-one-command), then follow the 15-minute tour in [Try it](#try-it) (Vietnamese version with more detail: [docs/van-hanh/dung-thu.md](docs/van-hanh/dung-thu.md)) |
 | Releases | [GitHub Releases](https://github.com/ThanhNLT/CTU_Bamboo/releases), each with `bamboo-<version>.tar.gz` and `SHA256SUMS`; from 1.0.0 also `compose.release.yml`, `install.sh`, `install.ps1` |
 | Changelog | [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [Semantic Versioning](https://semver.org/)) |
 | Bugs and ideas | [GitHub Issues](https://github.com/ThanhNLT/CTU_Bamboo/issues); security reports: [SECURITY.md](SECURITY.md) |
