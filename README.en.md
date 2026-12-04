@@ -138,6 +138,7 @@ The complete list of 30 accounts is in the [Vietnamese README](README.md#tài-kh
 | | |
 |---|---|
 | Source | <https://github.com/ThanhNLT/CTU_Bamboo> |
+| Online demo | <https://recruiting-reserves-wireless-leaving.trycloudflare.com> with the demo accounts above (password `demo-password`). It runs on the team's machine through Cloudflare Tunnel, so it may pause or change address; if so, install locally with one command |
 | Releases | [GitHub Releases](https://github.com/ThanhNLT/CTU_Bamboo/releases), each with `bamboo-<version>.tar.gz` and `SHA256SUMS`; from 1.0.0 also `compose.release.yml`, `install.sh`, `install.ps1` |
 | Changelog | [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/), [Semantic Versioning](https://semver.org/)) |
 | Bugs and ideas | [GitHub Issues](https://github.com/ThanhNLT/CTU_Bamboo/issues); security reports: [SECURITY.md](SECURITY.md) |
