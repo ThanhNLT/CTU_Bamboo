@@ -46,6 +46,8 @@ jobs:
           uv lock --check --project services/ocr
       - name: Giấy phép từng tệp (REUSE 3.3)
         run: uv run --frozen --only-group lint reuse lint
+      - name: Giấy phép phụ thuộc Python (uv.lock, services/ocr/uv.lock)
+        run: python3 tools/ci/check_python_licenses.py uv.lock services/ocr/uv.lock
       - name: Python (ruff)
         run: |
           uv run --frozen --only-group lint ruff check services packages --select E,F,W,B --ignore E501

@@ -147,6 +147,7 @@ check-py:
 	uv lock --check
 	uv lock --check --project services/ocr
 	$(UV_LINT) reuse lint
+	python3 tools/ci/check_python_licenses.py uv.lock services/ocr/uv.lock
 	$(UV_LINT) ruff check services packages --select E,F,W,B --ignore E501
 	$(UV_LINT) ruff check . --select I
 	$(UV_LINT) ruff format --check .
