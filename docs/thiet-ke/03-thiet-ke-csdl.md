@@ -69,6 +69,10 @@ database, cách ly logic như mọi tenant khác (xem [ADR #15](#adr-15)).
 | `iot`, `meta`, `kpi` | 022, 023, 031 | Bản sao số (thiết bị, chuỗi đo, sự cố), phả hệ và chất lượng dữ liệu, KPI, ghim KPI, bản chụp KPI đã đóng băng |
 | `msg` | 035, 040 | Hàng đợi tin nhắn bất đồng bộ và các lần giao |
 | `obs` | 037 | Nhật ký ứng dụng tập trung |
+| `live` | 052 | Hiện diện và tín hiệu cập nhật trực tiếp giữa tài khoản, thiết bị |
+| `api` | 052, 055 | Khóa API theo công ty và lượt gọi `/api/v1` |
+| `chat`, `cal` | 053, 055, 061 | Tin nhắn riêng, nhóm, kênh phòng ban; lịch công tác, người dự, nhắc lịch |
+| `pm` | 054 | Dự án, thành viên, công việc (WBS), phụ thuộc, báo cáo tiến độ |
 
 ## 3. Danh sách migration
 
@@ -115,12 +119,35 @@ database, cách ly logic như mọi tenant khác (xem [ADR #15](#adr-15)).
 | `039_nap_du_lieu_theo_lo` | `core.ingest_job` |
 | `040_kich_ban_tu_dong` | Sự kiện nghiệp vụ `event.*` qua `msg.queue` (`wf.emit_event`), mã webhook lưu dạng băm, quy trình tự động đăng ký theo sự kiện |
 | `041_kpi_vao_lakehouse` | Thêm `kpi.snapshot` vào publication CDC |
+| `042_mo_dun` | `core.module_install`, `core.tenant_module`, `core.module_enabled`: công cụ (mô-đun) cài trên máy và bật theo từng công ty ([ADR #58](#adr-58)) |
+| `043_khoi_tao_cong_ty` | Khởi tạo công ty tự phục vụ: `core.setup_code`, `core.setup_application`, `core.legal_verification` (xác thực pháp lý bằng chữ ký số), `core.tenant_owner`; thông tin pháp lý trên `core.tenant` (tên, mã số thuế, địa chỉ, người đại diện); `core.guard_admin_change` chỉ cho chủ sở hữu đổi quyền quản trị ([ADR #57](#adr-57)) |
+| `044_bao_mat_chu_so_huu` | `core.login_device`, `core.record_login`, `core.notify_security`: báo chủ sở hữu, quản trị khi đăng nhập từ thiết bị mới |
+| `045_mo_dun_ngoai` | `core.external_module`: mô-đun ngoài của bên thứ ba (manifest, phạm vi, khóa ký HMAC) ([ADR #58](#adr-58)) |
 | `046_chi_muc_toan_van` | Chỉ mục toàn văn theo từng phần; tệp hồ sơ tiếp nhận nhân sự tìm theo tên tệp (`search.attachment_searchable`, `attachment_name_only`); đánh dấu lại mọi tệp |
 | `047_quy_trinh_van_ban` | `wf.process_regulation`: liên kết quy trình với văn bản nguồn (`SOURCE`) và văn bản quy định của từng phiên bản đã phát hành (`REGULATION`) |
+| `048_pham_vi_su_kien_tu_dong` | `wf.automation_in_scope`: quy trình tự động chỉ nhận sự kiện của đơn vị trong phạm vi; trigger sự kiện của đề nghị mua sắm, đơn hàng nội bộ, tiếp nhận, quyết định nhân sự gửi kèm đơn vị liên quan |
+| `049_quyet_dinh_theo_don_vi` | `hr.can_issue_decision`, `hr.can_read_decisions`, `hr.check_decision_scope`: ban hành và xem quyết định nhân sự theo đơn vị phụ trách |
+| `050_dang_ky_don_gian` | Đăng ký đơn giản: `core.tenant.industry`, `size_band`; mã số thuế 10, 13 hoặc 12 chữ số; `core.person.birth_year`, `phone`, `email` ([ADR #62](#adr-62)) |
+| `051_khong_gian_i` | `kpi.chart`: biểu đồ BI người dùng lưu; câu hỏi AI ghi `context_key`, `reused_from`, `attempts` để dùng lại câu trả lời |
+| `052_khong_gian_d` | `live.presence`, `live.emit` (dữ liệu tự cập nhật giữa tài khoản, thiết bị, [ADR #64](#adr-64)); `api.api_key`, `api.usage`: khóa API theo công ty cho `/api/v1` |
+| `053_khong_gian_h` | Tin nhắn `chat.conversation`, `chat.member`, `chat.message` (kênh phòng ban tự đồng bộ theo phân công); lịch công tác `cal.event`, `cal.attendee`, `cal.reminder_sent`, `cal.occurrences` cho sự kiện lặp ([ADR #65](#adr-65)) |
+| `054_khong_gian_p` | Quản lý dự án: `pm.project`, `pm.member`, `pm.task` (WBS), `pm.dependency` (không cho vòng lặp), `pm.report` (báo cáo tiến độ không sửa được), `pm.project_progress`, `pm.project_late_tasks` ([ADR #66](#adr-66)) |
+| `055_toi_uu_hpd` | Tối ưu H, P, D: đếm tin chưa đọc theo thành viên (`chat.member.unread`), lần dùng cuối và IP cuối của khóa API, sửa nhắc lịch và sự kiện lặp ([ADR #67](#adr-67)) |
+| `056_para_o_dia` | `core.para_of`, `core.attachment_para`: xếp tệp vào Dự án / Lĩnh vực / Tài nguyên / Lưu trữ theo trạng thái chứng từ; dự án nhận tệp đính kèm ([ADR #71](#adr-71)) |
+| `057_tac_tu_tu_hanh_dong` | `core.ai_agent_run`; tác tử AI có `triggers`, `instructions`, `allowed_actions`, `autonomy`, `webhook_url`; `wf.emit_event` xếp lần chạy cho tác tử đăng ký sự kiện ([ADR #72](#adr-72)) |
+| `058_ot_mqtt_ngsi` | `iot.mqtt_account` (tài khoản thiết bị MQTT theo công ty), `iot.ingest` (nạp số đo theo mã hoặc URN NGSI-LD), `iot.mark_offline`, `iot.entity.live_source` ([ADR #74](#adr-74)) |
+| `059_quan_tri_ai` | Quyền `core.ai.manage` cho vai trò Quản trị tổ chức; công ty mới tạo có sẵn quyền này |
+| `060_ngon_ngu_nguoi_dung` | `collab.person_locale`: ngôn ngữ của từng người để gửi thông báo đúng ngôn ngữ |
+| `060_quyen_cong_ty_moi` | Vai trò dựng sẵn của công ty tạo qua trang đăng ký hoặc công ty thành viên có đủ quyền của mọi mô-đun đã bật |
+| `061_chat_khong_bang_tam` | `chat.sync_units` không dùng bảng tạm (vai trò ứng dụng không có quyền `TEMPORARY`), sửa lỗi khi đổi đơn vị, phân công |
 | `062_buoc_ai_quy_trinh` | `core.ai_agent_run.automation_run_id`, `element_id`: lần chạy tác tử của bước AI gắn với lần chạy quy trình tự động ([ADR #84](#adr-84)) |
 | `063_de_xuat_ai` | Mức tự chủ `suggest`, hành động `return_for_info`, `project_task` (chỉ ở mức này), `core.ai_agent.project_id`; `core.ai_suggestion` (đề xuất chờ người nhận chấp nhận, hết hạn qua `core.ai_suggestion_expire` trong `wf.refresh_all`) ([ADR #85](#adr-85)) |
 | `064_han_muc_tai_khoan` | `core.tenant.user_storage_quota_bytes` (mặc định 5 GB), `core.storage_used_by`: hạn mức dung lượng cho mỗi tài khoản theo tệp do người đó tải lên ([ADR #88](#adr-88)) |
+| `065_tim_ngu_nghia` | Tìm ngữ nghĩa: đánh dấu tài liệu đã có vector bge-m3 trong chỉ mục `documents`, tài liệu chưa có vector được nạp lại khi AI chạy ([ADR #92](#adr-92)) |
+| `066_mo_hinh_tro_chuyen` | Tác tử đang dùng `qwen3:4b` chuyển sang `qwen3:4b-instruct-2507-q4_K_M` ([ADR #93](#adr-93)) |
 | `067_cong_no_phai_tra` | `proc.goods_receipt` (+ dòng), `fin.invoice`, `fin.payment`, `fin.netting`; `proc.post_goods_receipt`, `fin.record_invoice`, `fin.record_payment`, `fin.void_invoice`, `fin.run_netting`, `wf.replace_approval_rules`; quyền `proc.goods_receipt.create`, `fin.payable.read`, `fin.payable.manage`, `wf.approval_rule.manage` ([ADR #96](#adr-96)) |
+| `068_pham_vi_ung_dung_nganh` | Phạm vi mới cho mô-đun ngoài: `partners.read`, `items.read`, `receipts.read` cho ứng dụng ngành Tầng 3 ([ADR #97](#adr-97)) |
+| `069_vong_doi_lakehouse` | Vòng đời dữ liệu Lakehouse: thời hạn lưu theo công ty và bảng, yêu cầu xóa lịch sử thay đổi của một bản ghi; quyền `data.lakehouse.manage` |
 
 Quy ước số chứng từ (`core.next_doc_no(tenant, tiền tố)`, theo tenant, tiền tố và năm giờ Việt Nam, không nhảy số):
 `PR` đề nghị mua sắm, `IC` đơn hàng nội bộ, `PO` đơn mua, `TN` tiếp nhận nhân sự, `NV` mã nhân viên, `DC` điều chuyển nội
@@ -370,8 +397,8 @@ không có thay đổi. Kafka, Debezium, Lakehouse: [Dịch vụ nền tảng m�
   `user` với `x-hasura-user-id` = `person.id` trong tenant; `platform_admin` khi có realm role tương ứng.
 - **Metadata Hasura** sinh bằng `services/actions/app/hasura_metadata.py` vào `infra/platform/hasura/metadata.json` (`make
   hasura-metadata`), job `bootstrap` nạp khi khởi động
-  ([ADR #24](#adr-24)). Hiện track 62 bảng/view (61 có quyền select lọc theo tenant
-  và computed field `can_read`) và 99 Action. Ghi trực tiếp qua Hasura chỉ cho các thao tác đơn giản trên bản ghi của chính
+  ([ADR #24](#adr-24)). Hiện track 88 bảng/view (87 có quyền select cho role `user`, lọc theo tenant
+  và computed field `can_read`) và 159 Action. Ghi trực tiếp qua Hasura chỉ cho các thao tác đơn giản trên bản ghi của chính
   mình (nháp, dòng hàng, bình luận, đánh dấu đã đọc); thao tác nghiệp vụ đi qua Hasura Action.
 - **Flowable** không giữ người duyệt: CSDL là nguồn sự thật của chuỗi duyệt, `flow-sync` phản chiếu sang Flowable
   ([ADR #31](#adr-31)).

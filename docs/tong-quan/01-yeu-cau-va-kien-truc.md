@@ -29,7 +29,7 @@ Bamboo. Nguồn gốc (VFOSSA):
 - Thể lệ và tiêu chí chấm điểm: <https://vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html>
 - Giới thiệu mô hình DX-OS và chủ đề: <https://vfossa.vn/tin-tuc/gioi-thieu-mo-hinh-dx-os-va-chu-de-cuoc-thi-phan-mem-nguon-mo-olp-2026-761.html>
 
-Đối chiếu dưới đây cập nhật ngày 29/10/2026. Giới hạn chi tiết và hướng phát triển ghi ở README, mục *Kiến trúc hệ thống → Đang làm và dự kiến*.
+Đối chiếu dưới đây cập nhật ngày 03/12/2026, theo bản phát hành 1.0.0 và nhánh `main`. Giới hạn chi tiết và hướng phát triển ghi ở README, mục *Kiến trúc hệ thống → Đang làm và dự kiến*.
 
 ## 1. Yêu cầu của đề
 
@@ -64,14 +64,14 @@ Bảng 7 lớp công nghệ trong đề chỉ là ví dụ; đội được toà
 
 | Tiêu chí | Đáp ứng trong kho mã |
 |---|---|
-| Kho mã trên Internet, có web viewer, thực sự được dùng | GitHub `ThanhNLT/CTU_Bamboo`: lịch sử commit, pull request, nhánh tính năng. Kho phải ở chế độ công khai trước khi BTC chấm |
-| Giấy phép OSI ghi trong từng tệp mã | Header dự án ở đầu mỗi tệp (`@license Apache-2.0` kèm thông báo giấy phép Apache-2.0, gắn bằng `tools/header.py` từ `docs/Header.txt`); `REUSE.toml` khai báo giấy phép toàn kho theo chuẩn REUSE 3.3, kể cả tệp không ghi được header; tệp dữ liệu, cấu hình không chứa được chú thích có tệp `<tên>.license` đi kèm; kiểm bằng `reuse lint` |
+| Kho mã trên Internet, có web viewer, thực sự được dùng | GitHub `ThanhNLT/CTU_Bamboo`: lịch sử commit từ 02/10/2026, pull request, nhánh tính năng, Issues, Discussions; lịch sử ở kho cũ chuyển nguyên sang ([Nhật ký chuyển kho mã](../quan-ly-du-an/07-chuyen-kho-ma.md)). Kho phải ở chế độ công khai trước khi BTC chấm |
+| Giấy phép OSI ghi trong từng tệp mã | Header dự án ở đầu mỗi tệp (`@license Apache-2.0` kèm thông báo giấy phép Apache-2.0, gắn bằng `tools/header.py` từ `docs/Header.txt`); `REUSE.toml` khai báo giấy phép toàn kho theo chuẩn REUSE 3.3, kể cả tệp không ghi được header; tệp dữ liệu, cấu hình không chứa được chú thích có tệp `<tên>.license` đi kèm; kiểm bằng `tools/header.py --check` và `reuse lint` (03/12/2026: 2.047/2.047 tệp đạt REUSE 3.3) |
 | Không có giấy phép không tương thích | Mã của dự án Apache-2.0; thành phần bên thứ ba và giấy phép liệt kê trong `NOTICE` |
 | Thông báo mục đích giấy phép | `NOTICE` (đoạn mục đích giấy phép), README mục Giấy phép |
 | Bản sao toàn văn giấy phép | `LICENSE`, `LICENSES/` |
-| Có bản phát hành theo phiên bản, định dạng mở | GitHub Releases theo SemVer, asset `.tar.gz` kèm `SHA256SUMS` (bản 0.1.0–0.3.0 và từ 0.5.2 có thêm `compose.release.yml` và image dựng sẵn amd64, arm64 trên GHCR); [CHANGELOG](https://github.com/ThanhNLT/CTU_Bamboo/blob/main/CHANGELOG.md) theo Keep a Changelog |
+| Có bản phát hành theo phiên bản, định dạng mở | GitHub Releases theo SemVer: 8 bản từ 0.1.0 (04/10/2026) tới 1.0.0 (29/11/2026), mỗi bản có `bamboo-<phiên bản>.tar.gz` kèm `SHA256SUMS`; bản 1.0.0 có thêm `compose.release.yml`, `install.sh`, `install.ps1`. Image dựng sẵn amd64, arm64 công khai trên GHCR cho bản 0.1.0–0.3.0, 0.5.2 và 1.0.0; [CHANGELOG](https://github.com/ThanhNLT/CTU_Bamboo/blob/main/CHANGELOG.md) theo Keep a Changelog |
 | Hướng dẫn dịch từ mã nguồn, cấu hình được trước khi dịch, công cụ nguồn mở | [Dịch và cài đặt từ mã nguồn](../van-hanh/dich-tu-ma-nguon.md): `make up` (Docker Compose) hoặc `make build && make install` (GNU Make, uv, pnpm); cấu hình bằng biến trên dòng lệnh, `config.mk` hoặc `.env`, không sửa tệp mã; `make help` in các tùy chọn |
-| Chạy được ngoài thư mục mã nguồn | `make install PREFIX=...` cài dịch vụ, giao diện, migration ra ngoài thư mục mã, chạy bằng lệnh `bamboo`; với Docker, mã và cấu hình nằm trong image, `make release-compose` sinh `compose.release.yml` chạy từ thư mục bất kỳ (image dựng sẵn trên GHCR cho bản 0.1.0–0.3.0 và từ 0.5.2: `docker compose -f oci://ghcr.io/thanhnlt/bamboo:0.5.2 up -d -y`) |
+| Chạy được ngoài thư mục mã nguồn | `make install PREFIX=...` cài dịch vụ, giao diện, migration ra ngoài thư mục mã, chạy bằng lệnh `bamboo`; với Docker, mã và cấu hình nằm trong image, `make release-compose` sinh `compose.release.yml` chạy từ thư mục bất kỳ; không cần mã nguồn: trình cài một lệnh `install.sh` / `install.ps1` hoặc `docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y`. Workflow `Images` cài thử bản 1.0.0 bằng `install.sh` trên máy sạch rồi kiểm cổng API (03/12/2026: đạt) |
 | Dùng thư viện có sẵn, không đóng gói kèm, không sửa mã gói phụ thuộc | Phụ thuộc cài từ PyPI và npm, ghim phiên bản (`uv.lock`, `pnpm-lock.yaml`); dịch vụ dùng image chính thức của upstream, không vá mã |
 | Bug tracker, changelog, readme | GitHub Issues (có mẫu báo lỗi, đề xuất), GitHub Discussions, `CHANGELOG.md`, `README.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SUPPORT.md`, `SECURITY.md`, tài liệu Sphinx (`make -C docs html`) |
 
@@ -81,7 +81,7 @@ Bảng 7 lớp công nghệ trong đề chỉ là ví dụ; đội được toà
 |---|---|
 | Tầng 1: Nền tảng Dịch vụ Lõi số (headless) | Các dịch vụ trong `compose.yaml` (include `infra/compose/*.yml`), chỉ phục vụ qua cổng API APISIX `:8000`; không có giao diện. Giao diện web của OpenBao và Hasura Console tắt mặc định ([ADR #82](#adr-82)); công cụ quản trị có sẵn trong các sản phẩm upstream còn lại (Keycloak Admin, Trino, Mailpit) chỉ nghe `127.0.0.1`, không đi qua cổng API |
 | Tầng 2: Không gian Năng lực số (H-P-D-I) | Ứng dụng Refine `apps/web`, gọi Tầng 1 qua `/graphql` ([API của nền tảng](../thiet-ke/08-api-giao-dien.md)) |
-| Tầng 3: Nền tảng Kinh doanh số | Chưa làm; kịch bản Tập đoàn X dùng để nêu định hướng ([Kịch bản nghiệp vụ](02-kich-ban-nghiep-vu.md)) |
+| Tầng 3: Nền tảng Kinh doanh số | Hai ứng dụng ngành mẫu cắm vào bằng mô-đun ngoài: `examples/kho-hang` (WMS rút gọn) và `examples/khach-hang` (CRM rút gọn) ([ADR #97](#adr-97)); ứng dụng ngành đầy đủ là định hướng ([Kịch bản nghiệp vụ](02-kich-ban-nghiep-vu.md)) |
 
 ```text
 Trình duyệt / ứng dụng ──► APISIX (WAF Coraza + OWASP CRS, kiểm token tại biên, giới hạn tần suất, X-Request-Id)
@@ -108,7 +108,7 @@ Mức: **Có** = đã hiện thực và kiểm thử; **Một phần** = có nh�
 | | Che PII | Presidio với bộ nhận diện theo mẫu cho Việt Nam, bản che trong nhật ký và ô trao đổi ([ADR #43](#adr-43)) | Có |
 | | Đa thuê ước | `tenant_id` + khóa kép + phân quyền theo dòng; Bệnh viện X là tenant riêng ([ADR #14](#adr-14)) | Có |
 | | Bản địa hóa | Danh mục chuỗi i18n: toàn bộ giao diện có tiếng Anh (gần 3.000 câu, `pnpm lint` chặn câu chưa dịch); thông báo lỗi do máy chủ trả về và dữ liệu vẫn bằng tiếng Việt | Có |
-| Dữ liệu có cấu trúc | OLTP, API tự sinh, phân quyền theo dòng | PostgreSQL 17 + Hasura v2 CE (62 bảng/view, 99 Action) | Có |
+| Dữ liệu có cấu trúc | OLTP, API tự sinh, phân quyền theo dòng | PostgreSQL 17 + Hasura v2 CE (70 migration, 22 schema, 88 bảng/view, 159 Action) | Có |
 | | Phiên bản, lịch sử dữ liệu | Nhật ký kiểm toán chuỗi hash; CDC vào Iceberg bronze | Có |
 | | Đóng băng số liệu theo kỳ | `kpi.snapshot`, `kpi.freeze` | Có |
 | | Lớp ngữ nghĩa báo cáo | Danh mục chỉ số và chiều sinh SQL trên Trino; giao diện Phân tích BI (`/i/bi`) vẽ và lưu biểu đồ | Có |
@@ -121,7 +121,7 @@ Mức: **Có** = đã hiện thực và kiểm thử; **Một phần** = có nh�
 | Vận hành, giám sát | Truy vết, nhật ký | `X-Request-Id` + `obs.log_event` (Vector); truy vết OpenTelemetry (Collector → Jaeger) liền một trace từ cổng APISIX qua Hasura tới `actions` và SQL, số liệu Prometheus (actions, APISIX, Keycloak), Grafana có bảng điều khiển và cảnh báo dựng sẵn ([ADR #75](#adr-75)) | Có |
 | | Kiểm toán bất biến | Chuỗi hash theo tenant, neo có chữ ký công bố ra ngoài CSDL ([ADR #33](#adr-33), [ADR #46](#adr-46)) | Có |
 | | Trục sự kiện | Debezium Server + Kafka KRaft ([ADR #38](#adr-38)) | Có |
-| | GitOps | Script đối chiếu `tools/gitops/reconcile.sh` (Git là nguồn sự thật: kéo nhánh triển khai, tự đưa hệ thống Compose về đúng cấu hình khi cấu hình đổi hoặc dịch vụ dừng), chạy mỗi 5 phút bằng systemd timer hoặc cron, tự bật khi `BAMBOO_ENV=production` ([ADR #83](#adr-83)); manifest Kubernetes (k3s) sinh từ compose và Application của Argo CD tự đồng bộ từ Git, CI dựng thử trên cụm k3s tạm ([ADR #95](#adr-95)) | Có |
+| | GitOps | Script đối chiếu `tools/gitops/reconcile.sh` (Git là nguồn sự thật: kéo nhánh triển khai, tự đưa hệ thống Compose về đúng cấu hình khi cấu hình đổi hoặc dịch vụ dừng), chạy mỗi 5 phút bằng systemd timer hoặc cron, tự bật khi `BAMBOO_ENV=production` ([ADR #83](#adr-83)); manifest Kubernetes (k3s) sinh từ compose và Application của Argo CD tự đồng bộ từ Git, cài đặt lấy từ OpenBao qua External Secrets (`infra/k8s/addons/external-secrets`), CI dựng thử trên cụm k3s tạm ([ADR #95](#adr-95)) | Có |
 | | Sao lưu, khôi phục | Sao lưu theo lịch, diễn tập khôi phục có kiểm chuỗi hash | Có |
 | Truyền thông | Định tuyến đa kênh | Email, SMS, webhook theo lựa chọn từng người | Có |
 | | Thời gian thực | Subscription GraphQL qua websocket | Có |
@@ -134,7 +134,7 @@ Mức: **Có** = đã hiện thực và kiểm thử; **Một phần** = có nh�
 | Phân tách theo vòng đời dữ liệu | OLTP trên PostgreSQL; CDC → Kafka → Iceberg bronze → view silver trên Trino ([ADR #39](#adr-39), [ADR #40](#adr-40)) | Có |
 | Hội tụ IT/OT | Bản sao số nhận số đo thật qua **MQTT** (Mosquitto, tài khoản thiết bị tách theo công ty, TLS/mTLS) và **REST NGSI-LD**, tự mở/đóng sự cố theo ngưỡng, tự chuyển ngoại tuyến; dữ liệu mẫu vẫn còn cho thiết bị chưa nối ([ADR #74](#adr-74)) | Có |
 | Quản trị dữ liệu thế hệ mới | Trang Phả hệ và chất lượng dữ liệu, báo sự cố dữ liệu; phả hệ dựng từ cấu hình CDC/Lakehouse/lớp ngữ nghĩa đang chạy, **thu tự động mỗi 15 phút** kèm kiểm tra slot CDC ([ADR #77](#adr-77)), đối chiếu số dòng PostgreSQL ↔ silver theo công ty khi bấm; chưa theo cột chi tiết | Có |
-| Zero-Trust + GitOps | WAF và kiểm token tại biên, bucket kiểm dịch + CDR, mỗi dịch vụ một tài khoản CSDL và AppRole riêng ([ADR #35](#adr-35)), chứng chỉ dịch vụ và mTLS nội bộ ở chặng MQTT và các chặng HTTP ([ADR #76](#adr-76)), healthcheck và tự khởi động lại, script đối chiếu cấu hình chạy theo chu kỳ ([ADR #83](#adr-83)) | Một phần |
+| Zero-Trust + GitOps | WAF và kiểm token tại biên, bucket kiểm dịch + CDR, mỗi dịch vụ một tài khoản CSDL và AppRole riêng ([ADR #35](#adr-35)), chứng chỉ dịch vụ và mTLS nội bộ ở chặng MQTT và các chặng HTTP ([ADR #76](#adr-76)), healthcheck và tự khởi động lại, script đối chiếu cấu hình chạy theo chu kỳ ([ADR #83](#adr-83)), Argo CD trên Kubernetes ([ADR #95](#adr-95)); kết nối tới PostgreSQL, Kafka, SeaweedFS chưa mTLS | Một phần |
 
 ## 6. Tầng 2: không gian H-P-D-I
 
@@ -152,10 +152,16 @@ Mức: **Có** = đã hiện thực và kiểm thử; **Một phần** = có nh�
 | Agentic AI: tác tử tự thực thi hành động cấu hình sẵn | Tác tử đăng ký sự kiện nghiệp vụ, đọc chứng từ và quy chế bằng quyền của người phụ trách, tự bình luận, gửi thông báo, gọi webhook theo nhiệm vụ; hệ thống kiểm từng hành động trước khi làm, có chế độ chỉ đề xuất và nhật ký từng lần chạy ([ADR #72](#adr-72)) | Có |
 | Lưu trữ tệp theo P.A.R.A; cổng thông tin nội bộ | Ổ đĩa tự xếp tệp vào Dự án / Lĩnh vực / Tài nguyên / Lưu trữ theo trạng thái chứng từ; dự án nhận tệp; Thư viện tri thức là cổng tài liệu nội bộ ([ADR #71](#adr-71)) | Có |
 
-## 7. Tầng 3: định hướng
+## 7. Tầng 3: ứng dụng mẫu và định hướng
 
-Bài thi không làm ứng dụng Tầng 3. Ứng dụng ngành cắm vào nền tảng theo cùng cách Tầng 2 đang dùng: đăng nhập Keycloak (OIDC),
-gọi `/graphql` qua APISIX, lưu tệp vào S3 bằng link có chữ ký, nhận sự kiện từ Kafka hoặc `event.*`. Hệ thống tham khảo:
+Đề không bắt buộc Tầng 3. Bamboo có hai ứng dụng ngành mẫu chạy được, cắm vào bằng mô-đun ngoài ([ADR #58](#adr-58),
+[ADR #97](#adr-97)): **Kho hàng** (`examples/kho-hang`: nhập kho từ phiếu nhận hàng của Bamboo, xuất kho, cảnh báo tồn thấp) và
+**Khách hàng** (`examples/khach-hang`: khách hàng, cơ hội bán hàng theo giai đoạn). Mỗi ứng dụng là một dịch vụ HTTP riêng với
+dữ liệu riêng, chỉ dùng Tầng 1 qua `/ext-api/v1` theo phạm vi đã khai (đọc công ty, nhân sự, vật tư, phiếu nhận hàng; gửi
+thông báo), không đọc thẳng CSDL. Người quản trị đăng ký ở **Quản lý chức năng** (`/admin/modules`).
+
+Ứng dụng ngành đầy đủ cắm vào theo cùng cách, hoặc chạy độc lập như Tầng 2: đăng nhập Keycloak (OIDC), gọi `/graphql` qua
+APISIX, lưu tệp vào S3 bằng link có chữ ký, nhận sự kiện từ Kafka hoặc `event.*`. Hệ thống tham khảo:
 
 | Nhóm | Hệ thống | Tham khảo nguồn mở |
 |---|---|---|
