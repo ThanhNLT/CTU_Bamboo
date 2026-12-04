@@ -37,6 +37,7 @@ Nền tảng trung lập ngành; đặc thù ngành chỉ nằm ở Tầng 3.
 | Dịch từ mã nguồn, cài ra ngoài thư mục mã | [Dịch và cài đặt từ mã nguồn](van-hanh/dich-tu-ma-nguon.md) |
 | Triển khai thật, sao lưu, nâng cấp | [Triển khai production](van-hanh/trien-khai.md) |
 | Dùng cho công ty của mình, bắt đầu từ hệ thống trống | [Khởi tạo cho một công ty mới](van-hanh/cong-ty-moi.md) |
+| Read in English | [Overview (English)](en/overview.md) |
 
 ```{toctree}
 :maxdepth: 2
@@ -46,4 +47,5 @@ tong-quan/index
 thiet-ke/index
 quan-ly-du-an/index
 van-hanh/index
+en/index
 ```
