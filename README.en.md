@@ -65,6 +65,13 @@ change data capture into an Iceberg lakehouse with retention periods and per-rec
 digital twin; a local RAG assistant that cites its sources and Vietnamese OCR, all running on the organisation's own machines.
 Optional mTLS between internal HTTP services, and Kubernetes manifests generated from Compose with Argo CD and External Secrets.
 
+## Screenshots
+
+<table>
+<tr><td width="50%"><img src="docs/_static/screenshots/trang-chu.png" alt="Home: pending tasks, recent records, pinned KPIs"><br><sub>Home: pending tasks, recent records, pinned KPIs</sub></td><td width="50%"><img src="docs/_static/screenshots/de-nghi-mua-sam.png" alt="Purchase requests (/p/documents)"><br><sub>Purchase requests (/p/documents)</sub></td></tr>
+<tr><td width="50%"><img src="docs/_static/screenshots/trung-tam-dieu-hanh.png" alt="Real-time operations center (/d/ops)"><br><sub>Real-time operations center (/d/ops)</sub></td><td width="50%"><img src="docs/_static/screenshots/tro-ly-ai.png" alt="AI assistant with cited sources (/i/assistant)"><br><sub>AI assistant with cited sources (/i/assistant)</sub></td></tr>
+</table>
+
 ## Install with one command
 
 Only Docker is required (Docker Desktop on Windows and macOS, Docker Engine on Linux). The installer downloads the prebuilt
