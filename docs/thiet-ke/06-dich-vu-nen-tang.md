@@ -217,7 +217,7 @@ Flowable REST (dev): http://localhost:8082/flowable-rest, tài khoản `FLOWABLE
 ### Lệnh
 
 ```bash
-make test-gateway   # 25 kiểm tra trên stack đang chạy: token tại biên, WAF, chặn dịch vụ nội bộ, giới hạn tần suất
+make test-gateway   # kiểm tra trên stack đang chạy: token tại biên, WAF, chặn dịch vụ nội bộ, giới hạn tần suất
 ```
 
 ## 5. Tìm kiếm toàn văn – Meilisearch + Apache Tika (ADR #36)

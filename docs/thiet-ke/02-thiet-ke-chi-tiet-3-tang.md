@@ -106,7 +106,7 @@ Trình duyệt ── HTTPS ──► gateway (APISIX)
    1. request-id: gắn X-Request-Id; opentelemetry: mở span, gắn traceparent
    2. WAF Coraza (OWASP CRS) chặn tấn công phổ biến → 403
    3. /graphql: forward-auth → actions GET /auth/gateway kiểm token Keycloak → 401 nếu sai/hết hạn
-   4. limit-count theo IP hoặc theo khóa API → 429
+   4. limit-count theo IP hoặc theo khóa API → 429 (đăng nhập Keycloak: 60 lần/phút theo IP, cửa sổ trượt)
    └─► hasura (/v1/graphql)
          5. webhook xác thực GET actions /auth/hasura: token + x-bamboo-tenant → biến phiên
             (x-hasura-role, x-hasura-tenant-id, x-hasura-person-id)

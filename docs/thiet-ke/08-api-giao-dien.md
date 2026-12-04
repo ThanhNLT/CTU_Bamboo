@@ -81,7 +81,7 @@ Ví dụ cách giao diện trong `apps/web/src/pages` dùng API cho luồng mua 
 
 ## 3. Danh mục Hasura Action
 
-Nghiệp vụ nhiều bước đi qua 137 Hasura Action (dịch vụ `actions`, khai báo trong `infra/platform/hasura/metadata.json`). Mỗi Action tự kiểm quyền theo người gọi và tenant trong phiên; bảng và view (80) đọc trực tiếp qua GraphQL với quyền theo dòng.
+Nghiệp vụ nhiều bước đi qua 159 Hasura Action (dịch vụ `actions`, khai báo trong `infra/platform/hasura/metadata.json`). Mỗi Action tự kiểm quyền theo người gọi và tenant trong phiên; bảng và view (80) đọc trực tiếp qua GraphQL với quyền theo dòng.
 
 | Nhóm | Query | Mutation |
 |---|---|---|
@@ -95,8 +95,8 @@ Nghiệp vụ nhiều bước đi qua 137 Hasura Action (dịch vụ `actions`, 
 | Quản trị tổ chức, dữ liệu chủ | `my_tenants`, `admin_import_template` | `admin_save`, `admin_close`, `admin_import`, `delete_person` |
 | Thiết kế, giám sát, chạy tự động quy trình | `process_models`, `process_model_get`, `process_model_validate`, `process_version_get` | `process_model_save`, `process_model_publish`, `process_model_delete`, `process_from_document`, `process_regulation_draft`, `process_sandbox_run`, `process_change_request_create`, `process_change_request_resolve`, `process_automation_enable`, `process_automation_disable`, `process_automation_start`, `process_automation_webhook`, `process_automation_events` |
 | Kiểm toán, sổ cái, dữ liệu cá nhân | `audit_log_detail`, `verify_audit_chain`, `audit_anchors`, `audit_anchor_verify`, `ledger_overview`, `ledger_archive`, `check_pii` | `audit_anchor_now`, `ledger_verify`, `ledger_open_archive` |
-| Thông báo, hàng đợi tin nhắn | `notification_prefs`, `my_deliveries`, `queue_overview`, `queue_verify` | `save_notification_pref`, `delete_notification_pref`, `send_test_notification`, `queue_retry` |
-| Dữ liệu số: điều hành, Lakehouse, KPI, bản sao số | `ops_dashboard`, `lakehouse_datasets`, `lakehouse_preview`, `semantic_catalog`, `semantic_query`, `kpi_snapshots`, `get_kpi_report_pdf` | `iot_acknowledge` |
+| Thông báo, hàng đợi tin nhắn | `notification_prefs`, `my_deliveries`, `queue_overview`, `queue_verify` | `save_notification_pref`, `delete_notification_pref`, `send_test_notification`, `queue_retry`, `set_my_locale` |
+| Dữ liệu số: điều hành, Lakehouse, KPI, bản sao số | `ops_dashboard`, `lakehouse_datasets`, `lakehouse_preview`, `semantic_catalog`, `semantic_query`, `kpi_snapshots`, `get_kpi_report_pdf`, `lakehouse_lifecycle`, `iot_entities` | `iot_acknowledge`, `iot_ingest`, `lakehouse_set_retention`, `lakehouse_request_erasure` |
 | Nhắn tin, lịch công tác ([ADR #65](#adr-65)) | `calendar_events`; subscription `chat_conversation`, `chat_message`, `chat_member` | `chat_open_direct`, `chat_create_group`, `chat_update_group`, `chat_leave`, `calendar_save`, `calendar_cancel`, `calendar_respond`; `insert_chat_message_one`, `update_chat_message_by_pk`, `update_chat_member_by_pk` |
 | Quản lý dự án ([ADR #66](#adr-66)) | `pm_project_detail`, `pm_plan_pdf`, `pm_report_pdf` | `pm_project_save`, `pm_members_set`, `pm_task_save`, `pm_task_delete`, `pm_task_reorder`, `pm_baseline_set`, `pm_report_create` |
 | Thời gian thực, phả hệ, cổng dịch vụ API ([ADR #64](#adr-64)) | `lineage_graph`, `api_catalog`; subscription `live_event`, `live_v_online` | `lineage_refresh`, `api_key_create`, `api_key_revoke`; `insert_live_presence_one` |

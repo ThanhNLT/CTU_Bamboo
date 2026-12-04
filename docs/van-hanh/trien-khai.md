@@ -74,8 +74,11 @@ Cổng API đã lo phần còn lại: chặn đường dẫn không khai báo, k
 Chạy bằng image dựng sẵn (không cần mã nguồn), trong thư mục có `.env`:
 
 ```bash
-docker compose -f oci://ghcr.io/thanhnlt/bamboo:0.5.2 up -d -y
+docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y
 ```
+
+Hoặc dùng trình cài một lệnh (`install.sh`, `install.ps1` gắn ở bản phát hành từ 1.0.0, xem README mục *Cài đặt bằng một lệnh*):
+trình cài tự chọn cấu hình theo máy, ghi `.env` trong thư mục cài và cho lệnh `bamboo update` để nâng cấp.
 
 Nâng cấp lên phiên bản mới: **sao lưu trước** (mục 5), rồi chạy lại lệnh trên với số phiên bản mới. Job `migrate` chỉ chạy các migration chưa chạy (bảng `public.schema_migration`), `bootstrap` nạp lại metadata Hasura, deploy BPMN khi nội dung đổi và bổ sung `WEB_ORIGIN` vào redirect URI của client `bms-web` trong Keycloak nếu còn thiếu (đổi tên miền không cần import lại realm; giá trị cũ được giữ, gỡ thủ công trong trang quản trị nếu muốn). Migration chỉ đi tiến: muốn quay về bản cũ thì khôi phục bản sao lưu.
 
@@ -131,7 +134,7 @@ Khôi phục trên máy mới: tạo volume và giải nén từng tệp `.tgz` 
 
 - chỉ quản trị viên được truy cập máy chủ và Docker (nhóm `docker` tương đương root);
 - sao lưu `openbao-keys` tách khỏi `openbao-data`, mã hóa bản sao lưu;
-- môi trường nhiều node hoặc yêu cầu cao: chuyển sang auto-unseal (KMS/HSM) và External Secrets Operator trên Kubernetes (lộ trình GitOps, [ADR #25](#adr-25)).
+- môi trường nhiều node hoặc yêu cầu cao: chuyển sang auto-unseal (KMS/HSM) và Kubernetes; trên Kubernetes, External Secrets Operator lấy cài đặt từ OpenBao (`infra/k8s/addons/external-secrets`, [ADR #25](#adr-25), [ADR #95](#adr-95)).
 
 ## 7. Cổng và dịch vụ
 

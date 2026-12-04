@@ -407,6 +407,7 @@ Mỗi quyết định ghi: ngày, quyết định, lý do, phương án đã lo�
 - **Quyết định:** Mọi truy cập từ trình duyệt đi qua một cổng Apache APISIX (cổng 8000), chạy chế độ standalone: route khai báo trong `platform/apisix/apisix.yaml` (Git là nguồn duy nhất, không có Admin API lúc chạy). Route: `/graphql` → Hasura `/v1/graphql`; `/realms`, `/resources` → Keycloak; `/bms-quarantine/*` (chỉ `PUT`) và `/bms-documents/*` (chỉ `GET`/`HEAD`) → SeaweedFS; `/` → web; đường dẫn khác trả 404. Token Keycloak được kiểm **tại biên** bằng plugin `forward-auth` gọi `actions` `/auth/gateway` (cùng bộ kiểm token với Hasura webhook); websocket subscription đi route riêng không kiểm header vì trình duyệt không gửi được `Authorization` khi nâng cấp kết nối, Hasura kiểm token trong `connection_init`. WAF Coraza (OWASP CRS, paranoia 1, chặn theo ngưỡng điểm) dạng Proxy-Wasm trên giao diện, Keycloak và GraphQL; GraphQL bỏ nhóm luật SQLi. Realm `master` bị chặn ở cổng; trang quản trị Keycloak dùng cổng riêng `127.0.0.1:8080` (`KC_HOSTNAME_ADMIN`). Giới hạn tần suất theo IP: GraphQL 600/phút, đăng nhập 60/phút. Web và SeaweedFS không mở cổng ra ngoài; các cổng quản trị còn lại chỉ nghe `127.0.0.1`
 - **Lý do:** Đề bắt buộc dịch vụ cổng API và nguyên lý Zero-Trust; một origin bỏ được CORS giữa giao diện và API; request không có token dừng ở biên, không tới Hasura; route theo tên bucket (không dùng tiền tố `/files`) vì chữ ký link S3 tính trên đường dẫn và host gốc, đổi đường dẫn ở cổng làm sai chữ ký; `forward-auth` dùng lại mã kiểm token đã có kiểm thử thay vì cấu hình lại issuer/audience trong plugin `openid-connect`; standalone không cần etcd và hợp với GitOps
 - **Đã loại:** Plugin `openid-connect` của APISIX (trùng logic kiểm token, khó khớp `aud` của Keycloak); APISIX có etcd và Admin API (thêm một dịch vụ, cấu hình lúc chạy lệch Git); tiền tố `/files` cho S3 (sai chữ ký); WAF trên route tải tệp (nội dung nhị phân tới 25 MB, đã kiểm tra và quét virus ở `confirm_upload`); mỗi dịch vụ một tên miền công khai
+- **Bổ sung (02/12/2026):** Route `keycloak-login` (60 lần/phút theo IP) đếm bằng cửa sổ trượt (`window_type: sliding`) thay cho cửa sổ cố định mặc định của `limit-count`: cửa sổ cố định để một đợt gửi vắt qua lúc hết hạn lọt tới gần gấp đôi ngưỡng.
 
 (adr-35)=
 ## ADR #35: Mỗi dịch vụ một tài khoản CSDL đặc quyền tối thiểu
@@ -920,6 +921,7 @@ Mỗi quyết định ghi: ngày, quyết định, lý do, phương án đã lo�
 - **Lý do:** Đề yêu cầu "cơ chế triển khai hạ tầng tự động bằng mã (GitOps)" và khả năng tự phục hồi. Trước đó script đối chiếu đã có nhưng người vận hành phải tự viết cron, nên mặc định không có gì chạy. Lên lịch ở máy chủ (không phải trong container) để script dùng đúng `docker compose`, đường dẫn và quyền Git của người đã chạy `make up`, nhờ vậy cấu hình tính ra giống hệt và không dựng lại container vô cớ. Thiếu bước áp mức RAM, lượt đối chiếu sẽ tính ra cấu hình khác với `make up` và dựng lại dịch vụ với tham số sai.
 - **Đã loại:** Một container tác tử gắn `docker.sock` và thư mục mã (đường dẫn trong container khác máy chủ nên Compose coi là cấu hình đổi và dựng lại mọi dịch vụ; cần thêm một bind mount thư mục mã, trái với việc đóng gói mọi thứ vào image); tự bật ở cả máy dev (tự kéo `main` vào bản clone đang làm việc của lập trình viên); Argo CD trên k3s (đúng công cụ tham chiếu của đề nhưng đòi chuyển toàn bộ hệ thống sang Kubernetes, vẫn là lộ trình ở `infra/k8s/`).
 - **Giới hạn hiện tại:** Chỉ cho Docker Compose trên một máy; chưa có Argo CD, Kubernetes. Trên Windows và macOS (không có systemd, thường không có cron) phải tự lên lịch. Chu kỳ ngắn nhất 1 phút; container chết giữa hai lượt do `restart: unless-stopped` của Docker khởi động lại. Bản clone có thay đổi cục bộ hoặc lịch sử nhánh bị viết lại thì lượt đối chiếu dừng và ghi lỗi vào `.gitops-state.json`, không tự ghi đè.
+- **Bổ sung (26/11/2026, [ADR #95](#adr-95)):** Đã có Kubernetes (k3s) và Argo CD: manifest Kustomize sinh từ compose, Application của Argo CD tự đồng bộ overlay production từ `main`. Giới hạn "chưa có Argo CD, Kubernetes" ở trên không còn; với Docker Compose, `reconcile.sh` vẫn là cơ chế GitOps.
 
 (adr-84)=
 ## ADR #84: Bước AI trong sơ đồ BPMN: tác tử đánh giá, kết quả thành biến cho cổng rẽ nhánh; flow-sync chỉ hỏi trạng thái
@@ -1075,6 +1077,9 @@ Mỗi quyết định ghi: ngày, quyết định, lý do, phương án đã lo�
   chưa có mTLS trong cụm (dùng service mesh), chưa có External Secrets từ OpenBao (Secret tạo tay hoặc công cụ ngoài);
   Job (`migrate`, `bootstrap`) chạy lại khi Argo CD thay bằng bản mới (`Replace=true`), chưa có sync wave; CI chỉ dựng
   phần lõi (không AI, OCR, Trino, Kafka, IoT).
+- **Bổ sung (29/11/2026, bản 1.0.0):** Component `infra/k8s/addons/external-secrets` dựng Secret `bamboo-settings` từ khóa
+  `secret/bms/k8s-settings` của OpenBao qua External Secrets Operator (AppRole chỉ đọc khóa đó, đồng bộ mỗi giờ); CI dựng thử
+  overlay production kèm component này. Giới hạn "chưa có External Secrets từ OpenBao" ở trên không còn.
 
 (adr-96)=
 ## ADR #96: Nhận hàng, hóa đơn, thanh toán và đối trừ công nợ nội bộ nằm trong CSDL; quy tắc hạn mức duyệt sửa trên giao diện

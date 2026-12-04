@@ -243,7 +243,8 @@ dễ dãi đã được OSI phê duyệt.
 
 ## Tầng 3: Nền tảng kinh doanh số
 
-Chưa làm, không có thư viện riêng.
+Hai ứng dụng ngành mẫu `examples/kho-hang` và `examples/khach-hang` (ADR #97), cùng mô-đun mẫu `examples/mo-dun-mau`, chỉ dùng
+thư viện chuẩn Python (`http.server`, `sqlite3`, `hmac`) và image `python:3.13-slim`; không có thư viện bên thứ ba riêng.
 
 ## Công cụ phát triển, kiểm thử, tài liệu (không nằm trong bản chạy)
 
