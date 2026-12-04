@@ -23,6 +23,8 @@
 
 Bài thi OLP Phần mềm nguồn mở 2026, chủ đề *Xây dựng Hệ điều hành Chuyển đổi số bằng Công nghệ Lõi nguồn mở (DX-OS Open-Core)*.
 
+**[English summary](README.en.md)**
+
 > **Về địa chỉ kho mã:** ngày 26/11/2026 GitHub khóa tài khoản nhóm `CTUBamboo` (chỉ báo vi phạm Điều khoản dịch vụ, không
 > nêu lý do cụ thể; nhóm đã gửi yêu cầu xem xét). Dự án chuyển nguyên lịch sử sang kho này. Diễn biến và những gì còn ở kho
 > cũ: [Nhật ký chuyển kho mã](docs/quan-ly-du-an/07-chuyen-kho-ma.md).
