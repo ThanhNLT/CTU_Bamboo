@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 1.0.0
+# @version 1.0.1
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -22,7 +22,7 @@
 #   irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
 # Kho riêng tư (cần GitHub CLI đã `gh auth login`):
 #   gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex
-# Tùy chọn qua biến môi trường, đặt trước lệnh trên (ví dụ $env:BAMBOO_VERSION = "1.0.0"):
+# Tùy chọn qua biến môi trường, đặt trước lệnh trên (ví dụ $env:BAMBOO_VERSION = "1.0.1"):
 #   BAMBOO_VERSION       bản phát hành (mặc định bản mới nhất)
 #   BAMBOO_HOME          thư mục cài (mặc định %LOCALAPPDATA%\Bamboo)
 #   BAMBOO_COMPOSE       tệp compose.release.yml có sẵn, thay vì tải từ GitHub Release

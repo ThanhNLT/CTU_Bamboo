@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 1.0.0
+# @version 1.0.1
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -23,7 +23,7 @@ name: Images
 #   docker compose -f oci://ghcr.io/thanhnlt/bamboo:<phiên bản> up -d -y
 # - Đẩy thẻ v*: dựng, đẩy image <phiên bản> và latest, phát hành compose, gắn compose.release.yml vào GitHub Release,
 #   chạy thử hệ thống từ image vừa đẩy.
-# - Chạy tay (workflow_dispatch) với `ref` là thẻ đã có (ví dụ v1.0.0): như trên cho mã của thẻ đó, workflow và công cụ
+# - Chạy tay (workflow_dispatch) với `ref` là thẻ đã có (ví dụ v1.0.1): như trên cho mã của thẻ đó, workflow và công cụ
 #   lấy từ nhánh đang chọn (dựng lại image cho bản phát hành cũ).
 # - Pull request đổi Dockerfile, lockfile hay compose: chỉ dựng thử amd64, không đẩy.
 
@@ -46,7 +46,7 @@ on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Thẻ phát hành cần dựng image (ví dụ v1.0.0); để trống thì dựng nhánh đang chọn"
+        description: "Thẻ phát hành cần dựng image (ví dụ v1.0.1); để trống thì dựng nhánh đang chọn"
         required: false
         default: ""
 

@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 1.0.0
+  @version 1.0.1
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -29,7 +29,7 @@ Bamboo. Nguồn gốc (VFOSSA):
 - Thể lệ và tiêu chí chấm điểm: <https://vfossa.vn/tin-tuc/the-le-olp-phan-mem-nguon-mo-nam-2026-760.html>
 - Giới thiệu mô hình DX-OS và chủ đề: <https://vfossa.vn/tin-tuc/gioi-thieu-mo-hinh-dx-os-va-chu-de-cuoc-thi-phan-mem-nguon-mo-olp-2026-761.html>
 
-Đối chiếu dưới đây cập nhật ngày 03/12/2026, theo bản phát hành 1.0.0 và nhánh `main`. Giới hạn chi tiết và hướng phát triển ghi ở README, mục *Kiến trúc hệ thống → Đang làm và dự kiến*.
+Đối chiếu dưới đây cập nhật ngày 04/12/2026, theo bản phát hành 1.0.1 và nhánh `main`. Giới hạn chi tiết và hướng phát triển ghi ở README, mục *Kiến trúc hệ thống → Đang làm và dự kiến*.
 
 ## 1. Yêu cầu của đề
 
@@ -69,7 +69,7 @@ Bảng 7 lớp công nghệ trong đề chỉ là ví dụ; đội được toà
 | Không có giấy phép không tương thích | Mã của dự án Apache-2.0; thành phần bên thứ ba và giấy phép liệt kê trong `NOTICE` |
 | Thông báo mục đích giấy phép | `NOTICE` (đoạn mục đích giấy phép), README mục Giấy phép |
 | Bản sao toàn văn giấy phép | `LICENSE`, `LICENSES/` |
-| Có bản phát hành theo phiên bản, định dạng mở | GitHub Releases theo SemVer: 8 bản từ 0.1.0 (04/10/2026) tới 1.0.0 (29/11/2026), mỗi bản có `bamboo-<phiên bản>.tar.gz` kèm `SHA256SUMS`; bản 1.0.0 có thêm `compose.release.yml`, `install.sh`, `install.ps1`. Image dựng sẵn amd64, arm64 công khai trên GHCR cho bản 0.1.0–0.3.0, 0.5.2 và 1.0.0; [CHANGELOG](https://github.com/ThanhNLT/CTU_Bamboo/blob/main/CHANGELOG.md) theo Keep a Changelog |
+| Có bản phát hành theo phiên bản, định dạng mở | GitHub Releases theo SemVer: 9 bản từ 0.1.0 (04/10/2026) tới 1.0.1 (04/12/2026), mỗi bản có `bamboo-<phiên bản>.tar.gz` kèm `SHA256SUMS`; từ bản 1.0.0 có thêm `compose.release.yml`, `install.sh`, `install.ps1`. Image dựng sẵn amd64, arm64 công khai trên GHCR cho bản 0.1.0–0.3.0, 0.5.2, 1.0.0 và 1.0.1; [CHANGELOG](https://github.com/ThanhNLT/CTU_Bamboo/blob/main/CHANGELOG.md) theo Keep a Changelog |
 | Hướng dẫn dịch từ mã nguồn, cấu hình được trước khi dịch, công cụ nguồn mở | [Dịch và cài đặt từ mã nguồn](../van-hanh/dich-tu-ma-nguon.md): `make up` (Docker Compose) hoặc `make build && make install` (GNU Make, uv, pnpm); cấu hình bằng biến trên dòng lệnh, `config.mk` hoặc `.env`, không sửa tệp mã; `make help` in các tùy chọn |
 | Chạy được ngoài thư mục mã nguồn | `make install PREFIX=...` cài dịch vụ, giao diện, migration ra ngoài thư mục mã, chạy bằng lệnh `bamboo`; với Docker, mã và cấu hình nằm trong image, `make release-compose` sinh `compose.release.yml` chạy từ thư mục bất kỳ; không cần mã nguồn: trình cài một lệnh `install.sh` / `install.ps1` hoặc `docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y`. Workflow `Images` cài thử bản 1.0.0 bằng `install.sh` trên máy sạch rồi kiểm cổng API (03/12/2026: đạt) |
 | Dùng thư viện có sẵn, không đóng gói kèm, không sửa mã gói phụ thuộc | Phụ thuộc cài từ PyPI và npm, ghim phiên bản (`uv.lock`, `pnpm-lock.yaml`); dịch vụ dùng image chính thức của upstream, không vá mã |

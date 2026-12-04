@@ -1,5 +1,5 @@
 # Bamboo - DX-OS Open-Core
-# @version 1.0.0
+# @version 1.0.1
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -39,7 +39,7 @@ spec:
       enableServiceLinks: false
       containers:
       - name: trino-init
-        image: ghcr.io/thanhnlt/bamboo-trino:1.0.0
+        image: ghcr.io/thanhnlt/bamboo-trino:1.0.1
         command:
         - bash
         - -c

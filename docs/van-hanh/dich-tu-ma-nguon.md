@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 1.0.0
+  @version 1.0.1
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -162,7 +162,7 @@ docker compose -f compose.release.yml up -d
 
 Hai cách chạy dùng chung tên dự án `bamboo` nên dùng chung volume dữ liệu. `make release-compose VERSION=<phiên bản>` sinh
 tệp tham chiếu image của một bản đã phát hành trên GitHub Container Registry thay cho image dịch tại máy (bản 0.1.0–0.3.0,
-0.5.2 và 1.0.0; image công khai, tải không cần đăng nhập). Tệp cấu hình mà nhóm `logs`, `observability` gắn từ thư mục mã nguồn (Prometheus, Grafana, OpenTelemetry
+0.5.2, 1.0.0 và 1.0.1; image công khai, tải không cần đăng nhập). Tệp cấu hình mà nhóm `logs`, `observability` gắn từ thư mục mã nguồn (Prometheus, Grafana, OpenTelemetry
 Collector, Vector) được nhúng vào `compose.release.yml` dưới dạng `configs`, nên bản phát hành chạy được cả hai nhóm này.
 
 Image trên GHCR do workflow `Images` (`.github/workflows/images.yml`) dựng cho `linux/amd64` và `linux/arm64` mỗi khi đẩy thẻ

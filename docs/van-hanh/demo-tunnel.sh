@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Bamboo - DX-OS Open-Core
-# @version 1.0.0
+# @version 1.0.1
 # @author CTUBamboo
 # @copyright Copyright 2026 Bamboo
 # @license Apache-2.0
@@ -17,7 +17,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-#
+
 # Bật/tắt bản demo online của Bamboo qua Cloudflare quick tunnel (*.trycloudflare.com).
 #
 #   docs/van-hanh/demo-tunnel.sh start [--refresh]   mở tunnel, ghi URL vào .env, make up, chờ URL trả 200
