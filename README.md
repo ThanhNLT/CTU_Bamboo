@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 1.0.0
+  @version 1.0.1
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -108,12 +108,13 @@ và dữ liệu không sạch khi quy trình chưa chuẩn.
 ### Các phiên bản đã phát hành
 
 Bản phát hành ở [GitHub Releases](https://github.com/ThanhNLT/CTU_Bamboo/releases), mỗi bản gồm mã nguồn `bamboo-<phiên bản>.tar.gz`
-và `SHA256SUMS`. Bản 0.1.0–0.3.0, 0.5.2 và 1.0.0 có image dựng sẵn (amd64, arm64) trên GitHub Container Registry; từ bản
+và `SHA256SUMS`. Bản 0.1.0–0.3.0, 0.5.2, 1.0.0 và 1.0.1 có image dựng sẵn (amd64, arm64) trên GitHub Container Registry; từ bản
 1.0.0, mỗi bản còn kèm `compose.release.yml` và trình cài `install.sh`, `install.ps1` mà lệnh cài đặt bên dưới tải về. Định dạng
 phát hành chính thức là `.tar.gz` (tệp zip do GitHub tự sinh kèm mỗi bản).
 
 | Phiên bản | Ngày | Nội dung chính |
 |---|---|---|
+| [1.0.1](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v1.0.1) | 04/12/2026 | Bản vá: CDC tự nối lại khi Kafka khởi động lại lâu, giới hạn đăng nhập ở cổng API theo cửa sổ trượt, phả hệ dữ liệu tự thu thập theo lịch; giảm CPU và truy vấn lúc nhàn rỗi, mức RAM 32; kiểm giấy phép phụ thuộc Python trong CI; README tiếng Anh, ảnh giao diện, trang tổng quan tiếng Anh, hướng dẫn demo online |
 | [1.0.0](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v1.0.0) | 29/11/2026 | Bản ổn định đầu tiên: cài đặt bằng một lệnh từ image dựng sẵn (Linux, macOS, Windows); nhận hàng, hóa đơn, thanh toán và đối trừ công nợ nội bộ; sửa hạn mức duyệt trên giao diện; ký số theo pháp nhân; ứng dụng ngành mẫu ở Tầng 3; vòng đời dữ liệu Lakehouse (thời hạn lưu, xóa theo bản ghi); Kubernetes lấy cài đặt từ OpenBao qua External Secrets; vá lỗ hổng thư viện |
 | [0.5.2](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v0.5.2) | 24/11/2026 | Hạn mức dung lượng 5 GB mỗi tài khoản, AI tự tắt kèm lý do khi máy thiếu RAM, Mac Apple Silicon chạy CSDL và ClamAV bản arm64 và AI trên GPU Metal, trợ lý AI trả lời theo ngôn ngữ câu hỏi; NOTICE liệt kê đủ thư viện và giấy phép, tệp `.license` cho tệp không ghi được header; sửa `make up` trên Mac và câu trả lời của trợ lý lẫn phần lập luận của mô hình |
 | [0.5.1](https://github.com/ThanhNLT/CTU_Bamboo/releases/tag/v0.5.1) | 14/11/2026 | Dịch và cài đặt từ mã nguồn bằng `make`, GitOps tự chạy theo chu kỳ, tắt giao diện web của OpenBao và Hasura Console, tài liệu cho người đóng góp; sửa cổng API trả 404 và dịch vụ tự tắt khi `docker compose up`; sửa không tạo được công ty khi đăng ký (lỗi 500, tài khoản mới báo "chưa thuộc tenant nào"), công ty mới dùng được ngay mọi công cụ đã chọn, doanh nghiệp vừa và nhỏ khai mã số thuế sau, tên hệ thống hiển thị "Bamboo", đồng bộ ngôn ngữ và khoảng cách giao diện |
@@ -335,7 +336,7 @@ irm https://raw.githubusercontent.com/ThanhNLT/CTU_Bamboo/main/install.ps1 | iex
   (PowerShell: `gh api repos/ThanhNLT/CTU_Bamboo/contents/install.ps1 -H "Accept: application/vnd.github.raw" | Out-String | iex`);
   trình cài tự dùng tài khoản GitHub CLI để tải cấu hình.
 - Cài vào `~/.bamboo` (Windows: `%LOCALAPPDATA%\Bamboo`); sau đó điều khiển bằng `bamboo start | stop | status | logs | update | uninstall`.
-- Chọn bản: `curl -fsSL …/install.sh | sh -s -- --version 1.0.0` (PowerShell: `$env:BAMBOO_VERSION = "1.0.0"` trước lệnh).
+- Chọn bản: `curl -fsSL …/install.sh | sh -s -- --version 1.0.1` (PowerShell: `$env:BAMBOO_VERSION = "1.0.1"` trước lệnh).
 - Chạy lại lệnh cài (hoặc `bamboo update`) để nâng cấp; dữ liệu giữ nguyên, migration CSDL tự chạy. Tải bị ngắt thì chạy lại,
   phần image đã tải được giữ.
 - Trình cài kiểm phiên bản Docker, Compose, RAM và ổ đĩa trước khi tải; Docker Desktop chưa mở thì tự mở. Cấu hình máy ghi ở
@@ -393,10 +394,10 @@ một tài khoản ở mục [Cơ sở dữ liệu demo](#cơ-sở-dữ-liệu-d
   HTTPS, `BAMBOO_ENV=production`, sao lưu, nâng cấp): [Triển khai production](docs/van-hanh/trien-khai.md).
 
 **Chạy bằng image dựng sẵn**, không cần mã nguồn (Docker Compose 2.40.2+). Image công khai trên GHCR có cho bản 0.1.0–0.3.0,
-0.5.2 và 1.0.0 (amd64 và arm64, Mac Apple Silicon chạy native); bản 0.4.0–0.5.1 chạy từ mã nguồn bằng lệnh ở trên.
+0.5.2, 1.0.0 và 1.0.1 (amd64 và arm64, Mac Apple Silicon chạy native); bản 0.4.0–0.5.1 chạy từ mã nguồn bằng lệnh ở trên.
 
 ```bash
-docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y
+docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.1 up -d -y
 ```
 
 Hoặc tải `compose.release.yml` ở trang phát hành (từ bản 1.0.0) rồi `docker compose -f compose.release.yml up -d`.

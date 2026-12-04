@@ -1,6 +1,6 @@
 <!--
   Bamboo - DX-OS Open-Core
-  @version 1.0.0
+  @version 1.0.1
   @author CTUBamboo
   @copyright Copyright 2026 Bamboo
   @license Apache-2.0
@@ -74,7 +74,7 @@ Cổng API đã lo phần còn lại: chặn đường dẫn không khai báo, k
 Chạy bằng image dựng sẵn (không cần mã nguồn), trong thư mục có `.env`:
 
 ```bash
-docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.0 up -d -y
+docker compose -f oci://ghcr.io/thanhnlt/bamboo:1.0.1 up -d -y
 ```
 
 Hoặc dùng trình cài một lệnh (`install.sh`, `install.ps1` gắn ở bản phát hành từ 1.0.0, xem README mục *Cài đặt bằng một lệnh*):
